@@ -1,0 +1,2453 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Catti Cave</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#B9EBA9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous"></script>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;600;700&amp;family=Fredoka:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+/* ===== Theme Variables & Base Setup ===== */
+:root {
+  --line: #6b4a45;
+  --on: #4a302c;
+  --ink: #4a302c;
+  --muted: #7a5c57;
+  --paper: #fffaf3;
+  --card-bg: #ffffff;
+  --sub-bg: #fff7fa;
+  --input-bg: #ffffff;
+  --shadow-tint: rgba(107, 74, 69, 0.16);
+  --c: #B9EBA9;
+  --r: 999px;
+  --rc: 26px;
+  --fz: 16px;
+  --ic: 38px;
+  --cols: 2;
+  --side: 220px;
+  --wrap: 920px;
+  --cw: 760px;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --line: #e9c9bf;
+    --ink: #f6e6df;
+    --muted: #cbb4ad;
+    --paper: #21181c;
+    --card-bg: #2e2227;
+    --sub-bg: #271d21;
+    --input-bg: #392b31;
+    --shadow-tint: rgba(0, 0, 0, 0.38);
+  }
+}
+
+:root[data-theme="dark"] {
+  --line: #e9c9bf;
+  --ink: #f6e6df;
+  --muted: #cbb4ad;
+  --paper: #21181c;
+  --card-bg: #2e2227;
+  --sub-bg: #271d21;
+  --input-bg: #392b31;
+  --shadow-tint: rgba(0, 0, 0, 0.38);
+}
+
+:root[data-dev="phone"] { --fz: 15px; --ic: 34px; --cols: 2; --wrap: 100%; --cw: 100%; }
+:root[data-dev="tablet"] { --fz: 17px; --ic: 46px; --cols: 4; --side: 195px; --wrap: 860px; --cw: 860px; }
+:root[data-dev="desktop"] { --fz: 18px; --ic: 56px; --cols: 4; --side: 240px; --wrap: 1080px; --cw: 920px; }
+
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  font: 500 var(--fz)/1.55 "Baloo Bhaijaan 2", "Fredoka", system-ui, sans-serif;
+  background: var(--paper) radial-gradient(color-mix(in srgb, var(--c) 55%, transparent) 2px, transparent 2.6px) 0 0/22px 22px;
+  overflow-x: hidden;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+button, input, select, textarea { font: inherit; color: inherit; }
+
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--gbg,none) center/cover no-repeat;pointer-events:none}
+/* ===== Buttons & Interactive Controls ===== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 3px solid var(--line);
+  border-radius: var(--r);
+  background: var(--c);
+  color: var(--on);
+  padding: 9px 20px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 0 var(--line);
+  outline: 2px dashed rgba(255, 255, 255, 0.75);
+  outline-offset: -7px;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+  text-decoration: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+.btn:hover { filter: brightness(1.03); }
+.btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--line); }
+.btn:focus-visible, .gb:focus-visible, .dot:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.btn.ghost {
+  background: var(--card-bg);
+  color: var(--ink);
+  outline-color: color-mix(in srgb, var(--line) 25%, transparent);
+}
+.btn.sm { padding: 6px 14px; font-size: 14px; outline-offset: -5px; }
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: var(--card-bg);
+  color: var(--ink);
+  padding: 5px 14px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  margin: 2px;
+  transition: transform 0.1s ease, background-color 0.15s ease;
+  touch-action: manipulation;
+}
+.chip:active { transform: scale(0.96); }
+.chip.on { background: var(--c); color: var(--on); font-weight: 700; }
+
+/* ===== Visible, Reliable File Upload Buttons ===== */
+.file-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+.file-btn {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.file-btn input[type="file"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  margin: 0;
+}
+.file-status { font-size: 13px; color: var(--muted); }
+.file-status.ok { color: #2e8b57; font-weight: 700; }
+:root[data-theme="dark"] .file-status.ok { color: #6ee7b7; }
+.file-thumb {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 2px solid var(--line);
+  background: var(--sub-bg);
+}
+
+/* ===== Landing Screen ===== */
+.land {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(160deg, #ffd6e7, #d6ecff 55%, #fff3c4);
+  z-index: 10;
+  overflow: hidden;
+}
+.land video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+}
+.land video::-webkit-media-controls,
+.land video::-webkit-media-controls-enclosure,
+.land video::-webkit-media-controls-panel,
+.land video::-webkit-media-controls-play-button,
+.land video::-webkit-media-controls-start-playback-button {
+  display: none !important;
+  -webkit-appearance: none;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+.ov {
+  position: absolute;
+  inset: 0;
+  background: rgba(35, 18, 28, 0.42);
+  backdrop-filter: blur(2px);
+  pointer-events: none;
+  z-index: 1;
+}
+.mid { position: relative; display: grid; gap: 24px; justify-items: center; padding: 24px; text-align: center; z-index: 2; }
+.lt {
+  font: 700 clamp(44px, 12vw, 92px)/1 "Fredoka", sans-serif;
+  color: #fff;
+  -webkit-text-stroke: 3px #6b4a45;
+  paint-order: stroke fill;
+  letter-spacing: 1px;
+  text-shadow: 0 5px 0 #6b4a45;
+}
+.lg { max-width: min(78vw, 360px); max-height: 38vh; object-fit: contain; filter: drop-shadow(0 6px 12px rgba(0,0,0,0.2)); }
+.row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; align-items: center; }
+
+/* ===== Home Page ===== */
+.wrap { max-width: var(--wrap); margin: 0 auto; padding: 16px 16px 48px; }
+.top { display: flex; gap: 8px; justify-content: space-between; align-items: center; position: relative; flex-wrap: wrap; }
+.top .btn { padding: 7px 13px; font-size: calc(var(--ic) * 0.48); }
+.pop {
+  position: absolute;
+  top: 58px;
+  inset-inline-start: 0;
+  z-index: 25;
+  display: flex;
+  gap: 8px;
+  background: var(--card-bg);
+  border: 3px solid var(--line);
+  border-radius: 28px;
+  padding: 10px 14px;
+  box-shadow: 0 6px 0 var(--line);
+  flex-wrap: wrap;
+}
+.dot { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--line); cursor: pointer; padding: 0; transition: transform 0.15s; }
+.dot:hover { transform: scale(1.1); }
+.dot.on { box-shadow: 0 0 0 3px var(--card-bg), 0 0 0 6px var(--line); }
+
+.fade {
+  position: relative;
+  margin: 16px 0 8px;
+  height: min(52vw, 330px);
+  border-radius: 28px;
+  background: center/cover no-repeat;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent), linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent), linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent);
+  mask-composite: intersect;
+}
+.fade.none { background-image: linear-gradient(135deg, var(--c), var(--card-bg) 75%); }
+.tn {
+  position: absolute;
+  top: 20px;
+  right: 24px;
+  background: var(--c);
+  color: var(--on);
+  border: 3px solid var(--line);
+  border-radius: 999px;
+  padding: 3px 16px;
+  font-weight: 700;
+  font-size: 15px;
+  box-shadow: 0 3px 0 var(--line);
+}
+.hl { text-align: center; margin: 0 0 8px; }
+.hl .lt { font-size: clamp(36px, 9vw, 62px); -webkit-text-stroke: 2px var(--line); text-shadow: 0 4px 0 var(--line); }
+.phrase {
+  width: fit-content;
+  max-width: 92%;
+  margin: 6px auto 24px;
+  background: var(--card-bg);
+  color: var(--ink);
+  border: 3px dashed var(--line);
+  border-radius: 22px;
+  padding: 8px 22px;
+  text-align: center;
+  box-shadow: 0 4px 0 var(--shadow-tint);
+}
+.grid { display: grid; grid-template-columns: repeat(var(--cols), 1fr); gap: 14px; }
+.gb {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  align-content: center;
+  min-height: calc(var(--ic) * 3.5);
+  background: color-mix(in srgb, var(--c) 42%, var(--card-bg));
+  color: var(--ink);
+  border: 3px solid var(--line);
+  border-radius: var(--rc);
+  box-shadow: 0 5px 0 var(--line);
+  cursor: pointer;
+  font-weight: 700;
+  font-size: calc(var(--fz) * 0.96);
+  padding: 12px;
+  overflow: hidden;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+  touch-action: manipulation;
+}
+.gb:hover { transform: translateY(-2px); }
+.gb:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--line); }
+.gb i { font-style: normal; font-size: var(--ic); line-height: 1; }
+.gb img { width: 68%; max-width: 96px; aspect-ratio: 1; object-fit: cover; border-radius: 50%; border: 2px solid var(--line); }
+
+/* ===== App Shell & Navigation ===== */
+.shell { display: flex; min-height: 100vh; }
+.side {
+  width: var(--side);
+  flex: none;
+  padding: 18px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: color-mix(in srgb, var(--c) 32%, var(--paper));
+  border-inline-end: 3px solid var(--line);
+}
+.side button.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: start;
+  background: transparent;
+  padding: 9px 16px;
+  border-radius: var(--r);
+  cursor: pointer;
+  font-weight: 700;
+  font-size: var(--fz);
+  color: var(--ink);
+  border: 3px solid transparent;
+  transition: background-color 0.15s, border-color 0.15s;
+  user-select: none;
+}
+.side button.nav-item:hover { background: color-mix(in srgb, var(--c) 25%, transparent); }
+.side button.nav-item.on { background: var(--c); color: var(--on); border-color: var(--line); box-shadow: 0 3px 0 var(--line); }
+.main { flex: 1; min-width: 0; padding: 20px; }
+
+@media (max-width: 720px) {
+  .shell { flex-direction: column; }
+  .side {
+    width: auto;
+    flex-direction: row;
+    overflow-x: auto;
+    border-inline-end: 0;
+    border-bottom: 3px solid var(--line);
+    position: sticky;
+    top: env(safe-area-inset-top, 0px);
+    z-index: 15;
+    padding: 10px 12px;
+    gap: 8px;
+    scrollbar-width: none;
+  }
+  .side::-webkit-scrollbar { display: none; }
+  .side button.nav-item { width: auto; white-space: nowrap; padding: 6px 14px; }
+  .main { padding: 14px; }
+  .top { padding-top: 6px; }
+}
+
+/* ===== Cards, Inputs & Forms ===== */
+.card {
+  background: var(--card-bg);
+  color: var(--ink);
+  border: 3px solid var(--line);
+  border-radius: 26px;
+  padding: 18px;
+  box-shadow: 0 5px 0 var(--line);
+  margin: 0 auto 18px;
+  max-width: var(--cw);
+}
+.card h2, .card h3, .card h4 { margin: 0 0 12px; }
+label { display: grid; gap: 6px; margin: 12px 0; font-weight: 700; position: relative; }
+input[type="text"], input[type="password"], input[type="date"], select, textarea {
+  border: 3px solid var(--line);
+  border-radius: 16px;
+  padding: 8px 14px;
+  background: var(--input-bg);
+  color: var(--ink);
+  width: 100%;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+input[type="text"]:focus, input[type="password"]:focus, select:focus, textarea:focus {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 60%, transparent);
+}
+input[type="number"] {
+  border: 3px solid var(--line);
+  border-radius: 14px;
+  padding: 6px 10px;
+  width: 86px;
+  background: var(--input-bg);
+  color: var(--ink);
+  text-align: center;
+}
+input[type="color"] {
+  width: 54px;
+  height: 40px;
+  border: 3px solid var(--line);
+  border-radius: 12px;
+  padding: 2px;
+  background: var(--input-bg);
+  cursor: pointer;
+}
+input[type="range"] { accent-color: var(--c); cursor: pointer; }
+textarea { min-height: 88px; resize: vertical; }
+
+details {
+  border: 3px dashed var(--line);
+  border-radius: 20px;
+  padding: 10px 14px;
+  margin: 12px 0;
+  background: var(--sub-bg);
+}
+summary { cursor: pointer; font-weight: 700; padding: 4px 0; user-select: none; }
+
+/* ===== Modals & Floating Timer ===== */
+.mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(25, 12, 20, 0.58);
+  backdrop-filter: blur(3px);
+  display: grid;
+  place-items: center;
+  z-index: 95;
+  padding: 16px;
+  overflow-y: auto;
+}
+.mask .card { max-width: 450px; width: 100%; margin: auto; text-align: center; }
+.mask .card label { text-align: start; }
+
+.fx {
+  position: fixed;
+  pointer-events: none;
+  z-index: 120;
+  font-size: calc(var(--ic) * 0.6);
+  animation: up 0.8s ease-out forwards;
+}
+@keyframes up { to { transform: translateY(-48px) scale(1.4); opacity: 0; } }
+
+#ft {
+  position: fixed;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 84px);
+  left: 14px;
+  z-index: 75;
+  background: var(--c);
+  color: var(--on);
+  border: 3px solid var(--line);
+  border-radius: 999px;
+  padding: 6px 16px;
+  font: 700 18px "Fredoka", sans-serif;
+  box-shadow: 0 4px 0 var(--line);
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+
+/* ===== Focus Timer ===== */
+.big { font: 700 clamp(54px, 15vw, 106px)/1.1 "Fredoka", sans-serif; text-align: center; margin: 12px 0; letter-spacing: 2px; }
+.tm .row, .card .row { margin: 10px 0; }
+
+/* ===== Tabs & Photocards ===== */
+.tabs { display: flex; gap: 6px; margin-bottom: -3px; position: relative; z-index: 1; }
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 700 17px "Baloo Bhaijaan 2", "Fredoka", sans-serif;
+  padding: 9px 18px;
+  border: 3px solid var(--line);
+  border-bottom: 0;
+  border-radius: 20px 20px 0 0;
+  background: var(--sub-bg);
+  color: var(--ink);
+  cursor: pointer;
+  opacity: 0.72;
+}
+.tab.on { background: var(--c); color: var(--on); opacity: 1; }
+.sub {
+  border: 3px solid var(--line);
+  border-radius: 0 18px 18px 18px;
+  padding: 12px;
+  margin: 0 0 14px;
+  background: color-mix(in srgb, var(--c) 20%, var(--card-bg));
+}
+.sub small { display: block; margin-bottom: 6px; font-weight: 700; }
+
+.pcs { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; }
+.pc {
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  background: var(--card-bg);
+  color: var(--ink);
+  border: 3px solid var(--line);
+  border-radius: 20px;
+  padding: 9px;
+  cursor: pointer;
+  box-shadow: 0 4px 0 var(--line);
+  transition: transform 0.12s;
+}
+.pc:hover { transform: translateY(-2px); }
+.pc img { width: 100%; aspect-ratio: 2/3; object-fit: cover; border-radius: 12px; }
+.pc.sel { outline: 4px solid var(--c); background: color-mix(in srgb, var(--c) 35%, var(--card-bg)); }
+.coll .pc {
+  background: linear-gradient(180deg, var(--card-bg), color-mix(in srgb, var(--c) 18%, var(--card-bg)));
+  border-color: var(--pc-b, #f2b8c8);
+  border-radius: 24px;
+  box-shadow: 0 4px 0 var(--pc-s, #e8a0b4), 0 0 14px color-mix(in srgb, var(--pc-b, #f2b8c8) 38%, transparent);
+}
+.coll .pc b { background: var(--pc-t, #fbd5df); color: #4a302c; border-radius: 99px; padding: 2px 10px; font-size: 12px; }
+.coll .pc span { color: #f2b82e; text-shadow: 0 1px 0 #c98c10; }
+
+/* ===== Celebratory Gacha Reveal Modal ===== */
+.gacha-card {
+  position: relative;
+  overflow: hidden;
+  border: 4px solid var(--pc-b, #f2b8c8) !important;
+  box-shadow: 0 0 36px color-mix(in srgb, var(--pc-b, #f2b8c8) 65%, transparent), 0 8px 0 var(--line) !important;
+  animation: gachaPop 0.55s cubic-bezier(0.22, 1.25, 0.36, 1) both;
+}
+.gacha-aura {
+  position: absolute;
+  inset: -40%;
+  background: conic-gradient(from 0deg, transparent, color-mix(in srgb, var(--pc-b, #f2b8c8) 35%, transparent), transparent 35%, color-mix(in srgb, var(--pc-b, #f2b8c8) 35%, transparent), transparent 70%);
+  animation: gachaSpin 8s linear infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+.gacha-body { position: relative; z-index: 1; display: grid; gap: 10px; justify-items: center; }
+.gacha-badge {
+  background: var(--pc-t, #fbd5df);
+  color: #4a302c;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  padding: 4px 16px;
+  font-weight: 700;
+  font-size: 14px;
+  box-shadow: 0 3px 0 var(--line);
+}
+.gacha-frame {
+  width: min(230px, 68vw);
+  padding: 10px;
+  border-radius: 24px;
+  background: linear-gradient(145deg, var(--card-bg), var(--pc-t, #fbd5df));
+  border: 4px solid var(--pc-b, #f2b8c8);
+  box-shadow: 0 6px 0 var(--pc-s, #e8a0b4), 0 0 24px color-mix(in srgb, var(--pc-b, #f2b8c8) 55%, transparent);
+}
+.gacha-frame img { width: 100%; aspect-ratio: 2/3; object-fit: cover; border-radius: 16px; display: block; }
+.gacha-stars { font-size: 24px; color: #f2b82e; text-shadow: 0 2px 0 #c98c10; letter-spacing: 3px; }
+@keyframes gachaPop {
+  0% { transform: scale(0.72) translateY(20px); opacity: 0; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+@keyframes gachaSpin { to { transform: rotate(360deg); } }
+
+.fgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 14px; padding: 10px 4px; }
+.fw { text-align: center; display: grid; gap: 6px; justify-items: center; }
+.fold {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.25;
+  border: 2px solid var(--line);
+  border-radius: 6px 16px 16px 16px;
+  background: var(--fc);
+  box-shadow: 0 5px 0 var(--line), inset 0 -6px 10px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+  color: #3a2a2a;
+}
+.fold::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: -12%;
+  width: 42%;
+  height: 15%;
+  background: var(--fc);
+  border: 2px solid var(--line);
+  border-bottom: 0;
+  border-radius: 10px 10px 0 0;
+  filter: brightness(0.96);
+}
+.fold i { position: absolute; top: 36%; width: 9%; aspect-ratio: 1; border-radius: 50%; background: #222; }
+.fold i:nth-of-type(1) { left: 26%; }
+.fold i:nth-of-type(2) { right: 26%; }
+.fold u { position: absolute; top: 52%; left: 42%; width: 16%; height: 9%; border-bottom: 3px solid #222; border-radius: 0 0 50% 50%; }
+.fold img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; border-radius: 4px 14px 14px 14px; }
+.fold b { position: absolute; bottom: 5px; left: 4px; right: 4px; font-size: 12px; background: rgba(255,255,255,0.82); color: #3a2a2a; border-radius: 99px; padding: 0 6px; }
+.fold small { position: absolute; top: 4px; right: 8px; font-weight: 700; }
+
+.prog { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; font-weight: 700; }
+.prog > div { flex: 1; height: 16px; border: 3px solid var(--line); border-radius: 99px; overflow: hidden; background: var(--input-bg); }
+.prog i { display: block; height: 100%; background: var(--c); transition: width 0.3s ease; }
+
+/* ===== Library & Reader ===== */
+.lib { padding: 12px; border-radius: 24px; min-height: 75vh; }
+.shelf { margin: 20px 0; }
+.sh { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+.bks { display: flex; gap: 14px; overflow-x: auto; padding: 8px 6px 0; align-items: flex-end; min-height: 136px; }
+.bk {
+  flex: none;
+  width: 98px;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  display: grid;
+  gap: 5px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
+.bk img {
+  width: 100%;
+  aspect-ratio: 2/3;
+  object-fit: cover;
+  border: 3px solid var(--line);
+  border-radius: 6px 12px 12px 6px;
+  box-shadow: -5px 0 0 rgba(0, 0, 0, 0.18), 0 4px 0 var(--line);
+}
+.plank { height: 16px; border: 3px solid var(--line); border-radius: 8px; box-shadow: 0 5px 0 var(--line); }
+
+#rd {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  direction: ltr;
+  background: var(--paper) radial-gradient(color-mix(in srgb, var(--c) 60%, transparent) 2px, transparent 2.6px) 0 0/22px 22px;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+#rd[hidden] { display: none; }
+.rbar { display: flex; gap: 8px; align-items: center; padding: 8px 12px; flex-wrap: wrap; }
+.rbar b { flex: 1; min-width: 80px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rbar .btn { padding: 5px 12px; font-size: 15px; }
+.pj { display: flex; align-items: center; gap: 4px; }
+.pj input { width: 68px; border: 3px solid var(--line); border-radius: 12px; padding: 4px; text-align: center; background: var(--input-bg); color: var(--ink); }
+.stage { flex: 1; display: flex; align-items: center; gap: 6px; min-height: 0; padding: 0 6px 10px; }
+.bw { flex: 1; height: 100%; display: grid; place-items: center; min-width: 0; filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.3)); }
+.bw.z { display: flex; overflow: auto; place-items: unset; }
+.bw.z .book { margin: auto; flex: none; }
+.arr { border: 3px solid var(--line); background: var(--c); color: var(--on); width: 40px; height: 66px; border-radius: 16px; font-size: 28px; cursor: pointer; box-shadow: 0 3px 0 var(--line); }
+.book { position: relative; perspective: 2200px; }
+.book.rtl { transform: scaleX(-1); }
+.book.rtl img { transform: scaleX(-1); }
+.half { position: absolute; top: 0; width: 50%; height: 100%; background: #fffdf8; overflow: hidden; cursor: pointer; }
+.half.L, .leaf.b { left: 0; }
+.half.R, .leaf.f { right: 0; }
+.half img, .fc img { width: 100%; height: 100%; display: block; }
+.half.L { border-radius: 6px 0 0 6px; box-shadow: inset -14px 0 14px -10px rgba(0, 0, 0, 0.3); }
+.half.R { border-radius: 0 6px 6px 0; box-shadow: inset 14px 0 14px -10px rgba(0, 0, 0, 0.3); }
+.leaf { position: absolute; top: 0; width: 50%; height: 100%; transform-style: preserve-3d; transition: transform 0.85s cubic-bezier(0.45, 0.05, 0.25, 1); z-index: 3; }
+.leaf.f { transform-origin: left center; }
+.leaf.b { transform-origin: right center; }
+.fc { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; background: #fffdf8; }
+.fc.bkf { transform: rotateY(180deg); }
+.leaf.f.go { transform: rotateY(-180deg); }
+.leaf.b.go { transform: rotateY(180deg); }
+
+.ic { width: 1.15em; height: 1.15em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -.2em; }
+.gb i { display: grid; place-items: center; }
+.gb i .ic { width: var(--ic); height: var(--ic); stroke-width: 1.8; }
+.top .ic { width: calc(var(--ic) * .52); height: calc(var(--ic) * .52); }
+.pc .ic { width: 44px; height: 44px; }
+.shine{position:relative;overflow:hidden}
+.shine::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.7) 50%,transparent 65%);transform:translateX(-120%);animation:shn 2.6s infinite;pointer-events:none}
+@keyframes shn{to{transform:translateX(120%)}}
+.leg{box-shadow:0 0 18px 4px rgba(242,201,76,.85)!important}
+.dos{background:var(--card-bg);color:var(--ink);border:3px solid var(--line);border-radius:22px;padding:14px;box-shadow:0 5px 0 var(--line);max-width:var(--cw);margin:0 auto 18px}
+.dos .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:3px solid var(--line);padding-bottom:8px;margin-bottom:12px;font-size:18px}
+.dos .bd{display:grid;grid-template-columns:minmax(100px,38%) 1fr;gap:14px}
+.dos .ph{aspect-ratio:3/4;border:3px solid var(--line);border-radius:16px;background:color-mix(in srgb,var(--c) 45%,var(--card-bg)) center/cover no-repeat;display:grid;place-items:center}
+.dos .ph .ic{width:56px;height:56px}
+.dos .ln{display:flex;justify-content:space-between;gap:8px;border-bottom:2px solid var(--line);padding:6px 2px;font-size:14px}
+.dos .ln span{color:var(--muted);font-size:12px}
+.dos .bar{background:#222;color:#fff;border-radius:99px;padding:6px 16px;margin-top:12px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:700}
+.dos .idc{margin-top:12px;border:3px solid var(--line);border-radius:18px;background:color-mix(in srgb,var(--c) 35%,var(--card-bg));padding:10px;display:flex;gap:10px;align-items:center;transform:rotate(-1.5deg)}
+.idc .av,.rk .av{width:56px;height:56px;border-radius:14px;border:3px solid var(--line);background:var(--sub-bg) center/cover no-repeat;flex:none}
+.rk{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:2px dashed var(--line)}
+.rk .av{width:42px;height:42px;border-radius:50%}
+.rk b{flex:1;min-width:0}
+.rk .rn{width:2em;display:grid;place-items:center;font-weight:700}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="ft" hidden=""></div>
+
+<script>
+/* ===== Core State & Constants ===== */
+const COL = [
+  ["yellow", "#FFE08A"], ["pink", "#FFB3D1"], ["blue", "#A8D8FF"],
+  ["purple", "#D3BDFF"], ["green", "#B9EBA9"], ["orange", "#FFC796"], ["brown", "#D8B8A0"]
+];
+const L = ["ar", "en", "ko", "zh"];
+const LN = ["العربية", "English", "한국어", "中文"];
+const I = {
+  browse: ["تصفح", "Browse", "둘러보기", "浏览"],
+  login: ["تسجيل الدخول", "Log in", "로그인", "登录"],
+  home: ["الرئيسية", "Home", "홈", "首页"],
+  library: ["المكتبة", "Library", "서재", "书库"],
+  focus: ["التركيز", "Focus", "집중", "专注"],
+  photo: ["الفوتوكارد", "Photocards", "포토카드", "小卡"],
+  settings: ["الإعدادات", "Settings", "설정", "设置"],
+  phrase: ["كهفك الصغير الهادئ", "your cozy little cave", "나만의 아늑한 동굴", "你的小小洞穴"],
+  about: ["موقع هادئ للتركيز والقراءة وجمع الفوتوكاردات.", "A calm place to focus, read and collect photocards.", "집중하고 읽고 포토카드를 모으는 공간.", "专注、阅读、收集小卡的安静空间。"],
+  lang: ["اللغة", "Language", "언어", "语言"],
+  look: ["المظهر", "Appearance", "화면", "外观"],
+  yellow: ["أصفر", "Yellow", "노랑", "黄"],
+  pink: ["وردي", "Pink", "분홍", "粉"],
+  blue: ["أزرق", "Blue", "파랑", "蓝"],
+  purple: ["بنفسجي", "Purple", "보라", "紫"],
+  green: ["أخضر", "Green", "초록", "绿"],
+  orange: ["برتقالي", "Orange", "주황", "橙"],
+  brown: ["بني", "Brown", "갈색", "棕"],
+  account: ["الحساب", "Account", "계정", "账号"],
+  friends: ["الأصدقاء", "Friends", "친구", "好友"],
+  ranks: ["المراكز", "Rankings", "순위", "排行榜"],
+  landing: ["صفحة الدخول", "Login page", "로그인 화면", "登录页"],
+  reader: ["قارئ الكتب", "Book reader", "책 리더", "阅读器"]
+};
+const PG = ["home", "library", "focus", "photo", "account", "friends", "ranks", "settings"];
+const HIDE = ["library", "focus", "photo", "account", "friends", "ranks"];
+const PBG = ["landing", "home", "library", "reader", "focus", "photo", "account", "friends", "ranks", "settings"];
+const vis = p => !(S.hid || {})[p];
+const HB = [["library"], ["focus"], ["photo"], ["account"], ["friends"], ["ranks"], ["settings"]];
+const ICO = {
+  library: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M9 7h6"/>',
+  focus: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',
+  photo: '<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="9.5" cy="8" r="1"/><path d="m7 17 4-4 2 2 3-3 1 1"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
+  lang: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+  palette: '<path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.5-2s0-2 1.5-2h2a3 3 0 0 0 3-3A9 9 0 0 0 12 3z"/><circle cx="8" cy="11" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16" cy="11" r="1"/>',
+  back: '<path d="M10 6 4 12l6 6M4 12h16"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  pen: '<path d="M4 20l1-4L16 5l3 3L8 19z"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  download: '<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
+  upload: '<path d="M12 16V5M7 9l5-5 5 5M5 20h14"/>',
+  account: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  friends: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14a5 5 0 0 1 4.5 5"/>',
+  ranks: '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4v1a3 3 0 0 0 4 3M16 6h4v1a3 3 0 0 1-4 3M12 13v4M8 21h8"/>',
+  flame: '<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/>',
+  bookmark: '<path d="M7 3h10v18l-5-4-5 4z"/>',
+  gift: '<rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13M12 8c-3 0-4-4-1-4 2 0 1 4 1 4zM12 8c3 0 4-4 1-4-2 0-1 4-1 4z"/>',
+  swap: '<path d="M4 8h14l-3-3M20 16H6l3 3"/>'
+};
+const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICO[n] || ""}</svg>`;
+const stU = (d, f) => "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="${f}" stroke="#6b4a45" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round">${d}</svg>`);
+const EM = [
+  stU('<path d="M12 21C5 15 3 11 3 8a4.5 4.5 0 0 1 9-1.5A4.5 4.5 0 0 1 21 8c0 3-2 7-9 13z"/>', "#ff8fb8"),
+  stU('<path d="m12 3 2.6 5.6 6 .7-4.5 4.1 1.3 6L12 16.4l-5.4 3 1.3-6L3.4 9.3l6-.7z"/>', "#ffd95a"),
+  stU('<circle cx="12" cy="6" r="3.2"/><circle cx="18" cy="12" r="3.2"/><circle cx="12" cy="18" r="3.2"/><circle cx="6" cy="12" r="3.2"/><circle cx="12" cy="12" r="2.6" fill="#ffd95a"/>', "#ffb3d1"),
+  stU('<path d="M7 18a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.5 1A3.5 3.5 0 0 1 17 18z"/>', "#bfe3ff"),
+  stU('<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>', "#ffe9a8"),
+  stU('<circle cx="12" cy="12" r="5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>', "#ffc46b"),
+  stU('<path d="M5 19C5 9 11 4 20 4c0 9-5 15-15 15zM5 19 14 10"/>', "#a8e08f"),
+  stU('<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>', "#8fd0ff"),
+  stU('<ellipse cx="12" cy="16" rx="5" ry="4"/><circle cx="6" cy="10" r="2"/><circle cx="10" cy="6" r="2"/><circle cx="14" cy="6" r="2"/><circle cx="18" cy="10" r="2"/>', "#e6c3a0"),
+  stU('<path d="M5 9 4 3l5 3h6l5-3-1 6a8 8 0 1 1-14 0z"/><circle cx="9.5" cy="12" r="1" fill="#6b4a45"/><circle cx="14.5" cy="12" r="1" fill="#6b4a45"/>', "#ffe0c2")
+];
+const PC_FRAMES = {
+  pink: { n: "وردي", b: "#f2a7c3", s: "#d97ea0", t: "#fbd5df" },
+  gold: { n: "ذهبي", b: "#f2c94c", s: "#c99b1e", t: "#fff0b3" },
+  sky: { n: "سماوي", b: "#7ec8f2", s: "#4fa0cf", t: "#d6f0ff" },
+  lilac: { n: "بنفسجي", b: "#c29ef2", s: "#946ecc", t: "#ede0ff" }
+};
+const FX = ["✦", "✧", "★", "✿", "•", "◆"];
+const SND = ["فقاعة", "بوب", "جرس", "نقرة"];
+
+const D = () => ({
+  lang: "ar",
+  color: "green",
+  pin: "",
+  user: "",
+  overlay: true,
+  logoText: "catti cave",
+  logoImg: "",
+  shape: "pill",
+  sound: 0,
+  look: "auto",
+  col: {},
+  btnImg: {},
+  shelves: [{ id: "s1", name: "رفّي", color: "#d8b8a0" }],
+  books: [],
+  libbg: "",
+  dev: "auto",
+  dur: { f: [0, 25], s: [0, 5], l: [0, 15] },
+  cards: [],
+  owned: [],
+  folders: [],
+  ph: { done: "", got: "", no: "" },
+  tbg: "",
+  days: [],
+  mins: {},
+  fimg: [],
+  about: {},
+  hasVid: false,
+  todos: [],
+  sel: "",
+  members: [],
+  owner: null,
+  prof: null,
+  friends: [],
+  pend: [],
+  seen: [],
+  pbg: {},
+  hid: {},
+  rk: {}
+});
+
+let S = D();
+try {
+  const saved = JSON.parse(localStorage.getItem("cc1") || "{}");
+  Object.assign(S, saved);
+  S.dur = Object.assign(D().dur, S.dur || {});
+  S.ph = Object.assign(D().ph, S.ph || {});
+} catch (e) {}
+
+COL.forEach(c => {
+  S.col[c[0]] = Object.assign({ n: "", p: "", img: "", lc: "", fx: "✦" }, S.col[c[0]]);
+  if (!FX.includes(S.col[c[0]].fx)) S.col[c[0]].fx = "✦";
+});
+
+const logged = () => localStorage.getItem("cc_sess") === "1";
+let pg = logged() ? "home" : "landing";
+let unl = false, cc = "green", palO = false, langO = false;
+let landingVideoUrl = "";
+
+const $ = s => document.querySelector(s);
+const t = k => (I[k] || [k])[L.indexOf(S.lang)] || k;
+const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/'/g, "&#39;").replace(/"/g, "&quot;");
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+/* Local date helper (YYYY-MM-DD in local time) */
+const dk = d => {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+};
+
+const revokeLandingVideo = () => {
+  if (landingVideoUrl) {
+    try { URL.revokeObjectURL(landingVideoUrl); } catch (e) {}
+    landingVideoUrl = "";
+  }
+};
+
+const save = () => {
+  idb("put", "state", S).then(r => {
+    if (!r) modal("<p>تعذّر الحفظ، مساحة الجهاز ممتلئة. احذف بعض الملفات وجرّب مرة ثانية.</p><button type='button' class='btn' data-x='1'>تمام</button>");
+  });
+  try { localStorage.setItem("cc1", "1"); } catch (e) {}
+};
+
+const sp = (p, v) => {
+  const a = p.split(".");
+  let o = S;
+  while (a.length > 1) o = o[a.shift()];
+  o[a[0]] = v;
+  save();
+  render();
+};
+
+/* ===== Image Compression Helper ===== */
+const img = (f, fmt, m) => new Promise((res, rej) => {
+  if (!f) return res("");
+  const reader = new FileReader();
+  reader.onload = () => {
+    const i = new Image();
+    i.onload = () => {
+      const maxDim = m || 900;
+      const k = Math.min(1, maxDim / Math.max(i.width, i.height));
+      const c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(i.width * k));
+      c.height = Math.max(1, Math.round(i.height * k));
+      c.getContext("2d").drawImage(i, 0, 0, c.width, c.height);
+      res(c.toDataURL(fmt === "png" ? "image/png" : "image/jpeg", 0.84));
+    };
+    i.onerror = () => res(reader.result);
+    i.src = reader.result;
+  };
+  reader.onerror = () => rej(new Error("فشل قراءة الصورة"));
+  reader.readAsDataURL(f);
+});
+
+/* ===== IndexedDB Storage ===== */
+const idb = (m, k, v) => new Promise(r => {
+  try {
+    const q = indexedDB.open("cc", 1);
+    q.onupgradeneeded = () => q.result.createObjectStore("f");
+    q.onsuccess = () => {
+      try {
+        const tx = q.result.transaction("f", m === "get" ? "readonly" : "readwrite");
+        const s = tx.objectStore("f");
+        const o = m === "get" ? s.get(k) : m === "del" ? s.delete(k) : s.put(v, k);
+        tx.oncomplete = () => r(m === "get" ? o.result : true);
+        tx.onerror = tx.onabort = () => r(null);
+      } catch (e) { r(null); }
+    };
+    q.onerror = () => r(null);
+  } catch (e) { r(null); }
+});
+
+/* ===== Safe Tap Sound Effects ===== */
+let ac;
+const beep = () => {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    ac = ac || new Ctx();
+    if (ac.state === "suspended") ac.resume().catch(() => {});
+    const o = ac.createOscillator(), g = ac.createGain(), n = ac.currentTime, s = +S.sound || 0;
+    o.type = ["sine", "triangle", "sine", "square"][s];
+    o.frequency.setValueAtTime([420, 300, 660, 900][s], n);
+    o.frequency.exponentialRampToValueAtTime([900, 520, 990, 500][s], n + 0.1);
+    g.gain.setValueAtTime(0.08, n);
+    g.gain.exponentialRampToValueAtTime(0.001, n + 0.16);
+    o.connect(g).connect(ac.destination);
+    o.start();
+    o.stop(n + 0.18);
+  } catch (e) {}
+};
+
+/* ===== Lightweight Translator ===== */
+const DM5 = {};
+`تلقائي|Auto|자동|自动
+فاتح|Light|밝게|浅色
+داكن|Dark|어둡게|深色
+جوال|Phone|폰|手机
+آيباد|iPad|아이패드|iPad
+كمبيوتر|Computer|컴퓨터|电脑
+الجهاز|Device|기기|设备
+تركيز|Focus|집중|专注
+استراحة قصيرة|Short break|짧은 휴식|短休息
+استراحة طويلة|Long break|긴 휴식|长休息
+ساعة إيقاف|Stopwatch|스톱워치|秒表
+ساعات|Hours|시간|小时
+دقائق|Minutes|분|分钟
+ابدأ|Start|시작|开始
+إيقاف مؤقت|Pause|일시정지|暂停
+إعادة|Reset|초기화|重置
+إنهاء|Finish|종료|结束
+تمام|OK|확인|好的
+الفوتوكاردات|Photocards|포토카드|小卡
+المجلدات|Folders|폴더|文件夹
++ مجلد جديد|+ New folder|+ 새 폴더|+ 新文件夹
+ترتيب حسب|Sort by|정렬|排序
+الأحدث|Newest|최신순|最新
+الأقدم|Oldest|오래된순|最旧
+النجوم|Stars|별|星级
+رجوع|Back|뒤로|返回
+حذف المجلد|Delete folder|폴더 삭제|删除文件夹
+اسم المجلد|Folder name|폴더 이름|文件夹名称
+إنشاء|Create|만들기|创建
++ رف جديد|+ New shelf|+ 새 선반|+ 新书架
+✎ تعديل الرف|✎ Edit shelf|✎ 선반 편집|✎ 编辑书架
++ كتاب PDF|+ PDF book|+ PDF 책|+ PDF 书
+رف جديد|New shelf|새 선반|新书架
+تعديل الرف|Edit shelf|선반 편집|编辑书架
+الاسم|Name|이름|名称
+اللون|Color|색상|颜色
+حفظ|Save|저장|保存
+حذف الرف|Delete shelf|선반 삭제|删除书架
+قراءة|Read|읽기|阅读
+حذف|Delete|삭제|删除
+تعديل|Edit|편집|编辑
+إلغاء|Cancel|취소|取消
+لوحة التحكم|Control panel|제어판|控制面板
+قفل التحكم|Lock panel|제어판 잠금|锁定面板
+البريد الإلكتروني|Email|이메일|邮箱
+كلمة المرور|Password|비밀번호|密码
+دخول|Enter|입장|进入
+البريد أو كلمة المرور غير صحيحة|Incorrect email or password|이메일 또는 비밀번호가 올바르지 않습니다|邮箱或密码不正确
+اختر رمزاً سرياً|Choose a secret code|비밀 코드를 선택하세요|设置密码
+أدخل الرمز السري|Enter the secret code|비밀 코드를 입력하세요|输入密码
+تأكيد|Confirm|확인|确认
+الرمز أقصر من 4 أرقام|Code is shorter than 4 digits|코드가 4자리보다 짧습니다|密码少于4位
+الرمز غير صحيح|Incorrect code|코드가 올바르지 않습니다|密码不正确
+جاري تجهيز الملف…|Preparing file…|파일 준비 중…|正在准备文件…
+تم تنزيل النسخة الاحتياطية|Backup downloaded|백업이 다운로드되었습니다|备份已下载
+تعذّر التصدير.|Export failed.|내보내기에 실패했습니다.|导出失败。
+جاري الاستيراد…|Importing…|가져오는 중…|正在导入…
+تم الاستيراد بنجاح|Import successful|가져오기 완료|导入成功
+الملف غير صالح.|Invalid file.|올바르지 않은 파일입니다.|文件无效。
+تصدير نسخة احتياطية|Export backup|백업 내보내기|导出备份
+استيراد ملف|Import file|파일 가져오기|导入文件
+تنزيل التطبيق كملف (HTML)|Download app file (HTML)|앱 파일 다운로드 (HTML)|下载应用文件 (HTML)
+تم تنزيل ملف التطبيق بنجاح|App file downloaded|앱 파일이 다운로드되었습니다|应用文件已下载
+جاري حفظ الفيديو…|Saving video…|동영상 저장 중…|正在保存视频…
+تم رفع الفيديو بنجاح|Video uploaded|동영상이 업로드되었습니다|视频已上传
+تعذّر حفظ الفيديو، جرب ملفاً أصغر حجماً.|Could not save the video. Try a smaller file.|동영상을 저장할 수 없습니다. 더 작은 파일을 사용하세요.|无法保存视频，请尝试更小的文件。
+اختر صورة|Choose image|이미지 선택|选择图片
+تغيير|Change|변경|更换
+تغيير الفيديو|Change video|동영상 변경|更换视频
+اختر فيديو|Choose video|동영상 선택|选择视频
+تمت الإضافة|Added|추가됨|已添加
+لم يُختر ملف|No file selected|선택된 파일 없음|未选择文件
+صفحة الدخول|Login page|로그인 화면|登录页
+فيديو الخلفية|Background video|배경 동영상|背景视频
+حذف الفيديو|Delete video|동영상 삭제|删除视频
+طبقة التعتيم|Dark overlay|어두운 오버레이|暗色遮罩
+نص الشعار|Logo text|로고 텍스트|标志文字
+صورة الشعار (PNG)|Logo image (PNG)|로고 이미지 (PNG)|标志图片 (PNG)
+رجوع للشعار النصي|Use text logo|텍스트 로고 사용|使用文字标志
+الأزرار والصوت|Buttons and sound|버튼과 소리|按钮与声音
+شكل الأزرار|Button shape|버튼 모양|按钮形状
+كبسولة|Pill|캡슐|胶囊
+مدوّر|Rounded|둥글게|圆角
+مربع|Square|사각|方形
+صوت الضغطة|Tap sound|터치 소리|点击音效
+فقاعة|Bubble|버블|气泡
+بوب|Pop|팝|啵
+جرس|Bell|벨|铃声
+نقرة|Tap|탭|点击
+جرّب الصوت|Test sound|소리 테스트|试听
+ألوان الرئيسية|Home colors|홈 색상|主页颜色
+اسم اللون الظاهر|Displayed color name|표시 색상 이름|显示的颜色名称
+العبارة|Phrase|문구|短句
+صورة الرئيسية|Home image|홈 이미지|主页图片
+لون الشعار|Logo color|로고 색상|标志颜色
+شكل الضغطة|Tap effect|터치 효과|点击效果
+صور أزرار الرئيسية|Home button images|홈 버튼 이미지|主页按钮图片
+الفوتوكارد والمجلدات|Photocards and folders|포토카드와 폴더|小卡与文件夹
+النوع|Type|종류|类型
+لون إطار الكارت|Card frame color|카드 프레임 색상|卡片边框颜色
+الصورة|Image|이미지|图片
+إضافة الفوتوكارد|Add photocard|포토카드 추가|添加小卡
+تجربة|Test|테스트|测试
+وردي|Pink|분홍|粉
+ذهبي|Gold|금색|金
+سماوي|Sky|하늘|天蓝
+بنفسجي|Purple|보라|紫
+صور مخصصة للمجلدات|Custom folder images|폴더 이미지|自定义文件夹图片
+حذف صور المجلدات|Delete folder images|폴더 이미지 삭제|删除文件夹图片
+التركيز|Focus|집중|专注
+خلفية المؤقت|Timer background|타이머 배경|计时器背景
+حذف الخلفية|Remove background|배경 삭제|删除背景
+عبارة انتهاء المؤقت|Timer end phrase|타이머 종료 문구|计时结束短句
+عبارة الحصول على فوتوكارد|Photocard received phrase|포토카드 획득 문구|获得小卡短句
+عبارة عدم الحصول|No photocard phrase|미획득 문구|未获得短句
+المكتبة|Library|서재|书库
+خلفية المكتبة|Library background|서재 배경|书库背景
+الرمز السري والنسخ الاحتياطي|Secret code and backup|비밀 코드와 백업|密码与备份
+رمز جديد|New code|새 코드|新密码
+مشاركة رابط الموقع|Share site link|사이트 링크 공유|分享网站链接
+خلفية كل الصفحات|All-pages background|전체 배경|全页背景
+تسجيل الخروج|Log out|로그아웃|退出登录
+تثبيت التطبيق|Install app|앱 설치|安装应用
+تعذّر الحفظ، مساحة الجهاز ممتلئة. احذف بعض الملفات وجرّب مرة ثانية.|Could not save, device storage is full. Delete some files and try again.|저장할 수 없습니다. 기기 저장 공간이 가득 찼습니다. 파일을 삭제한 뒤 다시 시도하세요.|无法保存，设备存储空间已满。请删除一些文件后重试。
+مكتبة القراءة ما تحمّلت. تأكد من الاتصال بالإنترنت.|The reader library failed to load. Check your internet connection.|리더 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인하세요.|阅读库加载失败，请检查网络连接。
+جاري تحويل الكتاب…|Converting book…|책 변환 중…|正在转换书籍…
+ما قدرت أحول الملف. تأكد أنه PDF سليم.|Could not convert the file. Make sure it is a valid PDF.|파일을 변환할 수 없습니다. 올바른 PDF인지 확인하세요.|无法转换文件，请确认它是有效的 PDF。
+جاري فتح الكتاب…|Opening book…|책을 여는 중…|正在打开书籍…
+ما قدرت أفتح الكتاب. جرب حذفه وإعادة رفعه.|Could not open the book. Try deleting and re-uploading it.|책을 열 수 없습니다. 삭제 후 다시 업로드해 보세요.|无法打开书籍，请尝试删除后重新上传。
+اضغط للتأكيد|Tap to confirm|눌러서 확인|点击确认
+رفّي|My shelf|내 선반|我的书架
+رف|Shelf|선반|书架
+إغلاق|Close|닫기|关闭
+اذهب|Go|이동|前往
+كارت|Card|카드|卡片
+فوتوكارد|Photocard|포토카드|小卡
+فوتوكارد جديد|New photocard|새 포토카드|新小卡
+انتهت الجلسة|Session finished|세션 종료|专注结束
+لم تحصل على فوتوكارد|No photocard this time|이번에는 포토카드가 없습니다|这次没有获得小卡
+انتهت الاستراحة|Break is over|휴식 종료|休息结束
+أضف اسماً أو صورة أولاً.|Add a name or an image first.|이름이나 이미지를 먼저 추가하세요.|请先添加名称或图片。
+معاينة|Preview|미리보기|预览
+شكل|Style|모양|样式
+تم نسخ الرابط|Link copied|링크가 복사되었습니다|链接已复制
+الرابط غير متاح|Link unavailable|링크를 사용할 수 없음|链接不可用
+الملف مفتوح من الجهاز نفسه. ارفع index.html مع باقي الملفات وملف catti-cave-backup.ccb على استضافة، وافتح الرابط من هناك ثم اضغط هذا الزر.|The file is opened from your device. Upload index.html with the other files and catti-cave-backup.ccb to a host, open the link from there, then press this button.|파일이 기기에서 열려 있습니다. index.html과 나머지 파일, catti-cave-backup.ccb를 호스팅에 올린 뒤 그 링크에서 이 버튼을 누르세요.|文件是从本机打开的。请把 index.html、其他文件和 catti-cave-backup.ccb 上传到托管服务，从那里打开链接后再点此按钮。
+رابط الموقع|Site link|사이트 링크|网站链接
+علامات وملاحظات|Bookmarks and notes|북마크와 메모|书签与笔记
+ملاحظة (اختياري)|Note (optional)|메모 (선택)|笔记（可选）
+علّم هذي الصفحة|Bookmark this page|이 페이지에 북마크|标记此页
+إحصائياتك|Your stats|내 통계|你的统计
+المهام|Tasks|할 일|任务
+مهمة جديدة|New task|새 할 일|新任务
+اضغط على المهمة لتختارها، وتنحسب لها كل جلسة تركيز تخلصها.|Tap a task to select it. Every focus session you finish counts toward it.|할 일을 눌러 선택하세요. 끝낸 집중 세션이 그 할 일에 기록됩니다.|点击任务进行选择，你完成的每次专注都会计入该任务。
+اكتب بريداً صحيحاً|Enter a valid email|올바른 이메일을 입력하세요|请输入有效邮箱
+كلمة المرور أقل من 4 أحرف|Password is shorter than 4 characters|비밀번호가 4자 미만입니다|密码少于4位
+من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»|From the browser menu choose "Add to Home Screen"|브라우저 메뉴에서 "홈 화면에 추가"를 선택하세요|请在浏览器菜单中选择“添加到主屏幕”
+الندرة|Rarity|희귀도|稀有度
+عادي|Common|일반|普通
+نادر|Rare|레어|稀有
+أسطوري|Legendary|전설|传说
+استيراد كرت|Import card|카드 가져오기|导入卡片
+مكافأة ٧ أيام متتالية ★|7-day streak reward ★|7일 연속 보상 ★|连续7天奖励 ★
+كرت مستلم|Card received|받은 카드|收到的卡片
+تصدير نسخة كاملة (لي)|Export full backup (mine)|전체 백업 내보내기 (내 용)|导出完整备份（自用）
+تصدير نسخة الموقع (للرفع)|Export site backup (for hosting)|사이트 백업 내보내기 (업로드용)|导出网站备份（用于上传）
+سجّل الدخول لعرض حسابك.|Log in to view your account.|계정을 보려면 로그인하세요.|登录后查看你的账号。
+سجّل الدخول أولاً.|Log in first.|먼저 로그인하세요.|请先登录。
+تعديل الحساب|Edit account|계정 편집|编辑账号
+اليوزر|Username|사용자 이름|用户名
+العضو|Member|멤버|成员
+تاريخ الميلاد|Birthday|생일|生日
+الستريك|Streak|스트릭|连续天数
+جوائزي|My awards|내 보상|我的奖励
+الجوائز|Awards|보상|奖励
+المتابعون|Followers|팔로워|粉丝
+أتابع|Following|팔로잉|关注中
+صورة الحساب|Profile photo|프로필 사진|头像
+حساب صاحبة الموقع|Site owner account|사이트 주인 계정|站长账号
+حساب مثبّت|Pinned account|고정 계정|置顶账号
+بطاقة العضو|Member card|멤버 카드|成员卡
+اليوزر ٣-٢٠ حرف إنجليزي أو أرقام|Username: 3-20 letters or digits|사용자 이름: 영문/숫자 3~20자|用户名：3-20位字母或数字
+بحث باليوزر أو الاسم|Search by username or name|사용자 이름 또는 이름으로 검색|按用户名或名称搜索
+بحث|Search|검색|搜索
+مشاركة رابط صداقة|Share friend link|친구 링크 공유|分享好友链接
+سيكتمل ملفه لما يرسل لك رابطه.|Their profile completes once they send you their link.|상대가 링크를 보내면 프로필이 채워집니다.|对方发来链接后资料会补全。
+أصدقائي|My friends|내 친구|我的好友
+ما عندك أصدقاء بعد.|No friends yet.|아직 친구가 없습니다.|还没有好友。
+عرض|View|보기|查看
+إهداء|Gift|선물|赠送
+مقايضة|Swap|교환|交换
+اختر الصديق|Choose a friend|친구를 선택하세요|选择好友
+إهداء كرت|Gift a card|카드 선물|赠送卡片
+مقايضة كرت|Swap a card|카드 교환|交换卡片
+اختر كرتك للمقايضة|Choose your card to swap|교환할 카드를 고르세요|选择用于交换的卡片
+ما عندك كروت.|You have no cards.|카드가 없습니다.|你没有卡片。
+إضافة|Add|추가|添加
+إرسال|Send|보내기|发送
+تمت المقايضة. أرسل كرتك للطرف الآخر ليكتمل التبادل.|Swap done. Send your card to the other side to complete the exchange.|교환 완료. 상대에게 내 카드를 보내 교환을 마무리하세요.|交换完成，请把你的卡片发给对方以完成交换。
+العرض غير موجود أو انتهى.|Offer not found or already used.|제안을 찾을 수 없거나 이미 사용되었습니다.|找不到该交换请求或已使用。
+هذا الملف مستخدم من قبل.|This file was already used.|이미 사용된 파일입니다.|此文件已使用过。
+الكرت ما عاد عندك.|You no longer own that card.|해당 카드가 더 이상 없습니다.|你已不再拥有该卡片。
+لا يمكنك استلام الكرت بدون مقايضته بكرت من عندك.|You can't receive a card without swapping one of yours.|내 카드를 내지 않으면 카드를 받을 수 없습니다.|不交换自己的卡片就无法获得该卡片。
+هذا الملف موجّه لمستخدم آخر.|This file is addressed to another user.|다른 사용자에게 보낸 파일입니다.|此文件是发给其他用户的。
+الحسابات والمراكز|Accounts and rankings|계정과 순위|账号与排行
+أسماء الأعضاء (سطر لكل عضو)|Member names (one per line)|멤버 이름 (한 줄에 하나)|成员名称（每行一个）
+ثبّت حسابي كحساب صاحبة الموقع|Pin my account as site owner|내 계정을 사이트 주인으로 고정|将我的账号设为站长账号
+إلغاء التثبيت|Unpin|고정 해제|取消置顶
+تم تثبيت حسابك.|Your account is pinned.|계정이 고정되었습니다.|账号已置顶。
+علامة المركز ١|Rank 1 badge|1위 배지|第1名徽章
+علامة المركز ٢|Rank 2 badge|2위 배지|第2名徽章
+علامة المركز ٣|Rank 3 badge|3위 배지|第3名徽章
+حذف العلامات|Remove badges|배지 삭제|删除徽章
+إخفاء الصفحات|Hide pages|페이지 숨기기|隐藏页面
+خلفيات الصفحات|Page backgrounds|페이지 배경|页面背景
+`.split("\n").forEach(l => {
+  const a = l.split("|");
+  if (a.length === 4) DM5[a[0]] = a.slice(1);
+});
+
+const AT = ["placeholder", "aria-label", "title"];
+function trStr(raw) {
+  const li = L.indexOf(S.lang) - 1;
+  if (li < 0) return raw;
+  const k = raw.trim(), d = DM5[k];
+  return d ? raw.replace(k, d[li]) : raw;
+}
+function trNode(n) {
+  const p = n.parentElement;
+  if (!p || p.closest("textarea,input,script,style")) return;
+  const v = trStr(n.nodeValue);
+  if (v !== n.nodeValue) n.nodeValue = v;
+}
+function trAttrs(el) {
+  AT.forEach(a => {
+    const v = el.getAttribute && el.getAttribute(a);
+    if (v) { const r = trStr(v); if (r !== v) el.setAttribute(a, r); }
+  });
+}
+function translateTree(root) {
+  if (!root || S.lang === "ar") return;
+  if (root.nodeType === 3) return trNode(root);
+  if (root.nodeType !== 1) return;
+  trAttrs(root);
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  let n;
+  while ((n = w.nextNode())) trNode(n);
+  root.querySelectorAll("[placeholder],[aria-label],[title]").forEach(trAttrs);
+}
+new MutationObserver(ms => ms.forEach(m => {
+  if (m.type === "characterData") trNode(m.target);
+  else m.addedNodes.forEach(translateTree);
+})).observe(document.body, { childList: true, subtree: true, characterData: true });
+
+function fileControl(attrs, currentUrl, countText, kind) {
+  const has = !!currentUrl || !!countText;
+  const isVid = kind === "video";
+  const pickLabel = isVid ? (has ? "تغيير الفيديو" : "اختر فيديو") : (has ? "تغيير" : "اختر صورة");
+  const status = countText ? countText : (currentUrl ? "تمت الإضافة" : "لم يُختر ملف");
+  const thumb = currentUrl && /^data:image/.test(currentUrl) ? `<img class="file-thumb" src="${currentUrl}" alt="">` : "";
+  return `<div class="file-row">
+    <label class="btn ghost sm file-btn" style="margin:0">
+      <span>${pickLabel}</span>
+      <input type="file" ${attrs}>
+    </label>
+    <span class="file-status ${has ? "ok" : ""}">${status}</span>
+    ${thumb}
+  </div>`;
+}
+
+function modal(h) {
+  const m = document.createElement("div");
+  m.className = "mask";
+  m.innerHTML = `<div class="card" role="dialog">${h}</div>`;
+  m.onclick = e => {
+    if (e.target === m || e.target.dataset.x) m.remove();
+  };
+  document.body.append(m);
+  translateTree(m);
+  return m;
+}
+const ok = h => modal(`<p>${h}</p><button type="button" class="btn" data-x="1">تمام</button>`);
+
+const go = p => {
+  pg = PG.includes(p) || p === "landing" ? p : "home";
+  if (!vis(pg)) pg = "home";
+  palO = false;
+  langO = false;
+  render();
+  try { window.scrollTo(0, 0); } catch (e) {}
+};
+
+function logo(home) {
+  const c = S.col[S.color];
+  return S.logoImg
+    ? `<img class="lg" src="${S.logoImg}" alt="">`
+    : `<div class="lt" ${home && c.lc ? `style="color:${c.lc}"` : ""}>${esc(S.logoText)}</div>`;
+}
+
+function landing() {
+  return `<div class="land" ${(S.pbg || {}).landing ? `style="background:url('${S.pbg.landing}') center/cover"` : ""}>
+    <video id="v" autoplay muted loop playsinline disablepicturepreview controlslist="nodownload nofullscreen noremoteplayback" tabindex="-1" aria-hidden="true"></video>
+    ${S.overlay ? '<div class="ov"></div>' : ""}
+    <div class="mid">
+      ${logo()}
+      <div class="row">
+        <button type="button" class="btn" data-go="home">${t("browse")}</button>
+        <button type="button" class="btn ghost" data-act="login">${t("login")}</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function home() {
+  const c = S.col[S.color], nm = c.n || t(S.color);
+  return `<div class="wrap"><div class="top">
+    <div class="row" style="gap:8px">
+      <button type="button" class="btn" data-act="about" aria-label="about">${ic("info")}</button>
+      <button type="button" class="btn" data-act="lang" aria-label="language">${ic("lang")}</button>
+      <button type="button" class="btn" data-act="pal" aria-label="colors">${ic("palette")}</button>
+    </div>
+    <div class="row" style="gap:8px">
+      <button type="button" class="btn" data-go="settings" aria-label="${t("settings")}">${ic("settings")}</button>
+      <button type="button" class="btn" data-go="landing" aria-label="back">${ic("back")}</button>
+    </div>
+    ${langO ? `<div class="pop">${L.map((l, i) => `<button type="button" class="btn sm ${S.lang === l ? "" : "ghost"}" data-lang="${l}">${LN[i]}</button>`).join("")}</div>` : ""}
+    ${palO ? `<div class="pop">${COL.map(x => `<button type="button" class="dot ${x[0] === S.color ? "on" : ""}" style="background:${x[1]}" data-col="${x[0]}" aria-label="${t(x[0])}"></button>`).join("")}</div>` : ""}
+  </div>
+  <div class="fade ${c.img ? "" : "none"}" ${c.img ? `style="background-image:url('${c.img}')"` : ""}><span class="tn">${esc(nm)}</span></div>
+  <div class="hl">${logo(1)}</div>
+  <div class="phrase">${esc(c.p || t("phrase"))}</div>
+  <div class="grid">${HB.filter(b => vis(b[0])).map(b => `<button type="button" class="gb" data-go="${b[0]}">${S.btnImg[b[0]] ? `<img src="${S.btnImg[b[0]]}" alt="">` : `<i>${ic(b[0])}</i>`}<span>${t(b[0])}</span></button>`).join("")}</div></div>`;
+}
+
+/* ===== Focus Timer (Clean Timer + Photocard Roll Only) ===== */
+const FM = [["f", "تركيز"], ["s", "استراحة قصيرة"], ["l", "استراحة طويلة"], ["w", "ساعة إيقاف"]];
+const T = { m: "f", run: false, left: 0, end: 0, st: 0, act: false };
+const dur = m => S.dur[m][0] * 3600 + S.dur[m][1] * 60;
+const tset = m => { T.m = m; T.run = T.act = false; T.left = m === "w" ? 0 : dur(m); };
+tset("f");
+const fm = s => {
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+  return (h ? h + ":" : "") + String(m).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+};
+
+function upd() {
+  const s = $("#tm");
+  if (s) s.textContent = fm(T.left);
+  const f = $("#ft");
+  if (f) {
+    f.hidden = !(T.act && pg !== "focus" && pg !== "landing");
+    f.textContent = fm(T.left);
+  }
+}
+
+function revealCardModal(got, headline) {
+  const fr = PC_FRAMES[got.frame] || PC_FRAMES.pink;
+  const st = `--pc-b:${fr.b};--pc-s:${fr.s};--pc-t:${fr.t}`;
+  const m = document.createElement("div");
+  m.className = "mask";
+  m.innerHTML = `<div class="card gacha-card" style="${st}" role="dialog">
+    <div class="gacha-aura"></div>
+    <div class="gacha-body">
+      <div class="gacha-badge">${esc(headline || "فوتوكارد جديد")}</div>
+      <h3 style="margin:2px 0">${esc(S.ph.got || "فوتوكارد جديد")}</h3>
+      <div class="gacha-frame ${rcl(got)}">
+        ${got.img ? `<img src="${got.img}" alt="${esc(got.name)}">` : `<div style="aspect-ratio:2/3;display:grid;place-items:center">${ic("photo")}</div>`}
+      </div>
+      <div style="font-size:22px;font-weight:700">${esc(got.name || "فوتوكارد")}</div>
+      <div class="gacha-stars">${"★".repeat(got.stars || 3)}</div>
+      ${got.rar && got.rar !== "c" ? `<span class="gacha-badge">${trStr(RN[got.rar])}</span>` : ""}
+      ${got.type ? `<span class="gacha-badge">${esc(got.type)}</span>` : ""}
+      <button type="button" class="btn" data-x="1" style="margin-top:6px">تمام</button>
+    </div>
+  </div>`;
+  m.onclick = e => { if (e.target === m || e.target.dataset.x) m.remove(); };
+  document.body.append(m);
+  translateTree(m);
+  return m;
+}
+
+function fin() {
+  const mins = T.m === "f" ? dur("f") / 60 : T.m === "w" ? T.left / 60 : 0;
+  const focusMode = T.m === "f" || T.m === "w";
+  T.run = T.act = false;
+  beep();
+  if (!focusMode) {
+    modal("<h3>انتهت الاستراحة</h3><button type='button' class='btn' data-x='1'>تمام</button>");
+    tset(T.m);
+    return render();
+  }
+  let bonus = false;
+  if (mins >= 1) {
+    const d = dk(new Date()), nw = !S.days.includes(d);
+    S.mins[d] = (S.mins[d] || 0) + mins;
+    if (nw) { S.days.push(d); bonus = streak() % 7 === 0; }
+    const tk = S.todos.find(z => z.id === S.sel);
+    if (tk) tk.n = (tk.n || 0) + 1;
+  }
+  let got = null;
+  if ((mins >= 10 || bonus) && S.cards.length) {
+    got = pick(bonus);
+    S.owned.push({ id: got.id, t: Date.now(), k: uid() });
+  }
+  save();
+  if (got) {
+    revealCardModal(got, bonus ? "مكافأة ٧ أيام متتالية ★" : (S.ph.done || "انتهت الجلسة"));
+  } else {
+    modal(`<h3>${esc(S.ph.done || "انتهت الجلسة")}</h3><p>${esc(S.ph.no || "لم تحصل على فوتوكارد")}</p><button type="button" class="btn" data-x="1">تمام</button>`);
+  }
+  tset(T.m);
+  render();
+}
+
+setInterval(() => {
+  if (T.run) {
+    const n = Date.now();
+    if (T.m === "w") T.left = Math.floor((n - T.st) / 1000);
+    else {
+      T.left = Math.max(0, Math.ceil((T.end - n) / 1000));
+      if (!T.left) fin();
+    }
+  }
+  upd();
+}, 250);
+
+(() => {
+  const f = $("#ft");
+  if (!f) return;
+  let sx, sy, ox, oy, mv = 0;
+  f.onpointerdown = e => {
+    f.setPointerCapture(e.pointerId);
+    sx = e.clientX;
+    sy = e.clientY;
+    const r = f.getBoundingClientRect();
+    ox = r.left;
+    oy = r.top;
+    mv = 0;
+  };
+  f.onpointermove = e => {
+    if (!f.hasPointerCapture(e.pointerId)) return;
+    const a = e.clientX - sx, b = e.clientY - sy;
+    if (Math.abs(a) + Math.abs(b) > 5) mv = 1;
+    const maxX = Math.max(0, window.innerWidth - f.offsetWidth - 8);
+    const maxY = Math.max(0, window.innerHeight - f.offsetHeight - 8);
+    f.style.left = Math.max(8, Math.min(maxX, ox + a)) + "px";
+    f.style.top = Math.max(8, Math.min(maxY, oy + b)) + "px";
+  };
+  f.onpointerup = () => { if (!mv) go("focus"); };
+})();
+
+function focusP() {
+  const d = S.dur[T.m] || [0, 0];
+  const bgStyle = S.tbg
+    ? `style="background:linear-gradient(color-mix(in srgb, var(--card-bg) 75%, transparent), color-mix(in srgb, var(--card-bg) 75%, transparent)), url('${S.tbg}') center/cover"`
+    : "";
+  return `<div class="card tm" ${bgStyle}>
+    <div class="row">${FM.map(m => `<button type="button" class="btn sm ${T.m === m[0] ? "" : "ghost"}" data-q="m:${m[0]}">${m[1]}</button>`).join("")}</div>
+    <div class="big" id="tm">${fm(T.left)}</div>
+    ${T.m === "w" ? "" : `<div class="row"><label>ساعات<input type="number" min="0" max="23" data-fd="0" value="${d[0]}" ${T.act ? "disabled" : ""}></label><label>دقائق<input type="number" min="0" max="59" data-fd="1" value="${d[1]}" ${T.act ? "disabled" : ""}></label></div>`}
+    <div class="row">
+      <button type="button" class="btn" data-q="go">${T.run ? "إيقاف مؤقت" : "ابدأ"}</button>
+      <button type="button" class="btn ghost" data-q="rs">إعادة</button>
+      ${T.m === "w" && T.left > 0 ? `<button type="button" class="btn ghost" data-q="fin">إنهاء</button>` : ""}
+    </div>
+  </div>`;
+}
+
+/* ===== Photocards & Folders ===== */
+let pv = "cards", so = "new", pf = -1, NC = { name: "", stars: 3, type: "", frame: "pink", img: "" };
+const cd = id => S.cards.find(c => c.id === id);
+const cardH = (o, cls, q) => {
+  const c = cd(o.id);
+  if (!c) return "";
+  const fr = PC_FRAMES[c.frame] || PC_FRAMES.pink;
+  const st = `style="--pc-b:${fr.b};--pc-s:${fr.s};--pc-t:${fr.t}"`;
+  return `<button type="button" class="pc ${cls} ${rcl(c)}" ${st} ${q ? `data-q="${q}"` : ""}>${c.img ? `<img src="${c.img}" alt="">` : ic("photo")}<b>${esc(c.name || "كارت")}</b><span>${"★".repeat(c.stars)}</span><small>${esc(c.type)}${c.rar && c.rar !== "c" ? " · " + trStr(RN[c.rar]) : ""}</small></button>`;
+};
+const FC = ["#a9dcf5", "#b98a5a", "#f5d84a", "#a8744a", "#fafafa", "#f7e9b8", "#f6a5c8", "#bfe0f5", "#fff3a8", "#e6f7a8", "#55555f", "#f7b04a"];
+const fold = (f, i) => {
+  const k = f.st || 0, u = S.fimg[k - FC.length];
+  return `<div class="fw"><button type="button" class="fold" data-q="of:${i}" style="--fc:${FC[k] || "#fff"}">${u ? `<img src="${u}" alt="">` : "<i></i><i></i><u></u>"}<b>${esc(f.name)}</b><small>${f.ids.length}</small></button><button type="button" class="chip" data-z="fst:${i}" aria-label="شكل">${ic("palette")}</button></div>`;
+};
+
+function photoP() {
+  const tabs = `<div class="tabs"><button type="button" class="tab ${pv === "cards" ? "on" : ""}" data-q="pv:cards"><span>الفوتوكاردات</span></button><button type="button" class="tab ${pv === "folders" ? "on" : ""}" data-q="pv:folders"><span>المجلدات</span></button></div>`;
+  if (pv === "folders" && S.folders[pf]) {
+    const f = S.folders[pf];
+    return `<div class="card"><div class="row" style="justify-content:space-between"><button type="button" class="btn ghost sm" data-q="bk">رجوع</button><button type="button" class="btn ghost sm" data-q="df">حذف المجلد</button></div><h3>${esc(f.name)}</h3><div class="pcs">${S.owned.map(o => cardH(o, f.ids.includes(o.k) ? "sel" : "", "tg:" + o.k)).join("") || ""}</div></div>`;
+  }
+  if (pv === "folders") {
+    return `<div class="card">${tabs}<div class="sub"><button type="button" class="chip on" data-q="nf">+ مجلد جديد</button></div><div class="fgrid">${S.folders.map(fold).join("") || ""}</div></div>`;
+  }
+  const u = new Set(S.owned.map(o => o.id)).size, n = S.cards.length || 1;
+  const l = [...S.owned].sort((a, b) => so === "star" ? ((cd(b.id) || {}).stars || 0) - ((cd(a.id) || {}).stars || 0) : so === "old" ? a.t - b.t : b.t - a.t);
+  return `<div class="card">
+    <div class="prog"><span>${ic("photo")} ${u}/${S.cards.length}</span><div><i style="width:${(u / n) * 100}%"></i></div></div>
+    ${tabs}
+    <div class="sub"><small>ترتيب حسب</small>${[["new", "الأحدث"], ["old", "الأقدم"], ["star", "النجوم"]].map(s => `<button type="button" class="chip ${so === s[0] ? "on" : ""}" data-q="so:${s[0]}">${s[1]}</button>`).join("")}</div>
+    <div class="row"><label class="btn ghost sm file-btn" style="margin:0">${ic("download")}<span>استيراد كرت</span><input type="file" data-card></label></div>
+    <div class="pcs coll">${l.map(o => cardH(o, "", "cv:" + o.k)).join("") || ""}</div>
+  </div>`;
+}
+
+/* ===== Library & PDF Flipbook Reader ===== */
+const PJ = () => {
+  if (typeof pdfjsLib === "undefined") return null;
+  try {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  } catch (e) {}
+  return pdfjsLib;
+};
+
+function libP() {
+  return `<div class="lib" ${S.libbg ? `style="background:linear-gradient(rgba(255,255,255,.25),rgba(255,255,255,.25)),url('${S.libbg}') center/cover"` : ""}>
+    <div class="row" style="justify-content:flex-start"><button type="button" class="btn" data-l="ns">+ رف جديد</button></div>
+    ${S.shelves.map(s => `<section class="shelf">
+      <div class="sh"><b>${esc(s.name)}</b><button type="button" class="chip" data-l="es:${s.id}">${ic("pen")}<span>تعديل الرف</span></button><label class="chip file-btn" style="margin:0">+ كتاب PDF<input type="file" accept="application/pdf" data-pdf="${s.id}"></label></div>
+      <div class="bks">${S.books.filter(b => b.shelf === s.id).map(b => `<button type="button" class="bk" data-l="bk:${b.id}"><img src="${b.cover}" alt=""><span>${esc(b.title)}</span></button>`).join("") || ""}</div>
+      <div class="plank" style="background:${s.color}"></div>
+    </section>`).join("")}
+  </div>`;
+}
+
+function shelfM(s) {
+  const nw = !s;
+  s = s || { id: uid(), name: "", color: "#d8b8a0" };
+  const m = modal(`<h3>${nw ? "رف جديد" : "تعديل الرف"}</h3><label>الاسم<input type="text" id="sn" value="${esc(s.name)}"></label><label>اللون<input type="color" id="sc" value="${s.color}"></label><div class="row"><button type="button" class="btn" id="sok">حفظ</button>${nw || S.shelves.length < 2 ? "" : `<button type="button" class="btn ghost" id="sdel">حذف الرف</button>`}</div>`);
+  $("#sok").onclick = () => {
+    s.name = $("#sn").value.trim() || "رف";
+    s.color = $("#sc").value;
+    if (nw) S.shelves.push(s);
+    save();
+    m.remove();
+    render();
+  };
+  const dl = $("#sdel");
+  if (dl) dl.onclick = () => {
+    const o = S.shelves.find(x => x.id !== s.id);
+    S.books.forEach(b => { if (b.shelf === s.id) b.shelf = o.id; });
+    S.shelves = S.shelves.filter(x => x.id !== s.id);
+    save();
+    m.remove();
+    render();
+  };
+}
+
+async function addBook(f, sh) {
+  const P = PJ();
+  if (!P) return ok("مكتبة القراءة ما تحمّلت. تأكد من الاتصال بالإنترنت.");
+  const m = modal("<p>جاري تحويل الكتاب…</p>");
+  try {
+    const id = uid();
+    const buf = await f.arrayBuffer();
+    const bytes = new Uint8Array(buf);
+    await idb("put", "pdf_" + id, bytes);
+    const doc = await P.getDocument({ data: bytes.slice(), disableWorker: true }).promise;
+    const page = await doc.getPage(1);
+    const v = page.getViewport({ scale: 1 });
+    const vv = page.getViewport({ scale: 320 / v.width });
+    const c = document.createElement("canvas");
+    c.width = vv.width;
+    c.height = vv.height;
+    await page.render({ canvasContext: c.getContext("2d"), viewport: vv }).promise;
+    S.books.push({ id, title: f.name.replace(/\.pdf$/i, ""), shelf: sh, n: doc.numPages, r: v.width / v.height, cover: c.toDataURL("image/jpeg", 0.8) });
+    save();
+    m.remove();
+    render();
+  } catch (e) {
+    m.remove();
+    ok("ما قدرت أحول الملف. تأكد أنه PDF سليم.");
+  }
+}
+
+let RD = null;
+const sp2 = s => RD.rtl ? [2 * s + 1, 2 * s + 2] : [2 * s, 2 * s + 1];
+const NS = () => RD.rtl ? Math.ceil(RD.n / 2) : Math.floor(RD.n / 2) + 1;
+const pim = u => u ? `<img src="${u}" alt="">` : "";
+
+async function pimg(n) {
+  if (n < 1 || n > RD.n) return "";
+  if (RD.c[n]) return RD.c[n];
+  const page = await RD.doc.getPage(n);
+  const v = page.getViewport({ scale: 1 });
+  const vv = page.getViewport({ scale: Math.min(2, 1100 / v.height) });
+  const c = document.createElement("canvas");
+  c.width = vv.width;
+  c.height = vv.height;
+  await page.render({ canvasContext: c.getContext("2d"), viewport: vv }).promise;
+  const k = Object.keys(RD.c);
+  if (k.length > 30) delete RD.c[k[0]];
+  return RD.c[n] = c.toDataURL("image/jpeg", 0.85);
+}
+const pair = s => { const [l, r] = sp2(s); return Promise.all([pimg(l), pimg(r)]); };
+
+async function show() {
+  const [a, b] = await pair(RD.s);
+  if (!RD) return;
+  $("#hl").innerHTML = pim(a);
+  $("#hr").innerHTML = pim(b);
+  const pj = $("#pj");
+  if (pj) pj.placeholder = sp2(RD.s).filter(p => p >= 1 && p <= RD.n).join("-");
+  RD.b.last = RD.s; clearTimeout(window._sv); window._sv = setTimeout(save, 800);
+}
+function fit() {
+  const w = $("#bw");
+  if (!w || !RD) return;
+  const r = RD.b.r * 2, h = Math.min(w.clientHeight, w.clientWidth / r) * (RD.z || 1), k = $("#bk");
+  if (!k) return;
+  k.style.height = h + "px";
+  k.style.width = h * r + "px";
+}
+function rdBuild() {
+  let e = $("#rd");
+  if (!e) { e = document.createElement("div"); e.id = "rd"; document.body.append(e); }
+  e.hidden = false;
+  e.style.background = (S.pbg || {}).reader ? `url('${S.pbg.reader}') center/cover` : "";
+  e.innerHTML = `<div class="rbar"><button type="button" class="btn sm" data-l="rx" aria-label="إغلاق">✕</button><b dir="auto">${esc(RD.b.title)}</b><span class="pj"><input type="number" id="pj" min="1" max="${RD.n}"> / ${RD.n}<button type="button" class="btn ghost sm" data-l="pj">اذهب</button></span><button type="button" class="btn ghost sm" data-l="nt">${ic("bookmark")}</button><button type="button" class="btn ghost sm" data-l="rr">⇄</button><button type="button" class="btn ghost sm" data-l="zo">－</button><button type="button" class="btn ghost sm" data-l="zi">＋</button></div><div class="stage"><button type="button" class="arr" data-l="go:L">‹</button><div class="bw z" id="bw"><div class="book ${RD.rtl ? "rtl" : ""}" id="bk"><div class="half L" id="hl"></div><div class="half R" id="hr"></div></div></div><button type="button" class="arr" data-l="go:R">›</button></div>`;
+  fit();
+}
+async function openBook(id) {
+  const b = S.books.find(x => x.id === id), P = PJ();
+  if (!P) return ok("مكتبة القراءة ما تحمّلت. تأكد من الاتصال بالإنترنت.");
+  const m = modal("<p>جاري فتح الكتاب…</p>");
+  try {
+    const raw = await idb("get", "pdf_" + id);
+    if (!raw) throw new Error("missing");
+    let bytes;
+    if (raw instanceof Uint8Array) bytes = raw.slice();
+    else if (raw instanceof ArrayBuffer) bytes = new Uint8Array(raw.slice(0));
+    else if (typeof raw.arrayBuffer === "function") bytes = new Uint8Array(await raw.arrayBuffer());
+    else throw new Error("invalid");
+    const doc = await P.getDocument({ data: bytes, disableWorker: true }).promise;
+    RD = { b, doc, n: doc.numPages, c: {}, s: 0, busy: 0, rtl: !!b.rtl, z: 1 };
+    RD.s = Math.max(0, Math.min(b.last || 0, NS() - 1));
+    m.remove();
+    rdBuild();
+    await show();
+  } catch (e) {
+    m.remove();
+    RD = null;
+    ok("ما قدرت أفتح الكتاب. جرب حذفه وإعادة رفعه.");
+  }
+}
+async function flip(d) {
+  if (!RD || RD.busy) return;
+  const t = RD.s + d;
+  if (t < 0 || t >= NS()) return;
+  RD.busy = 1;
+  const [a0, b0] = await pair(RD.s), [a1, b1] = await pair(t);
+  if (!RD) return;
+  const lf = document.createElement("div"), fw = d > 0;
+  lf.className = "leaf " + (fw ? "f" : "b");
+  lf.innerHTML = `<div class="fc">${pim(fw ? b0 : a0)}</div><div class="fc bkf">${pim(fw ? a1 : b1)}</div>`;
+  if (fw) $("#hr").innerHTML = pim(b1); else $("#hl").innerHTML = pim(a1);
+  $("#bk").append(lf);
+  void lf.offsetWidth;
+  lf.classList.add("go");
+  setTimeout(() => {
+    if (!RD) return;
+    RD.s = t;
+    $("#hl").innerHTML = pim(a1);
+    $("#hr").innerHTML = pim(b1);
+    lf.remove();
+    RD.busy = 0;
+    show();
+  }, matchMedia("(prefers-reduced-motion:reduce)").matches ? 30 : 850);
+}
+function closeRd() {
+  RD = null;
+  const e = $("#rd");
+  if (e) { e.hidden = true; e.innerHTML = ""; }
+}
+
+/* ===== Extras: rarity, streak, stats, todos, notes, trading ===== */
+const RW = { c: 70, r: 25, l: 5 }, RN = { c: "عادي", r: "نادر", l: "أسطوري" };
+const rcl = c => ({ r: "shine", l: "shine leg" })[c.rar || "c"] || "";
+let dip;
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); dip = e; });
+function pick(boost) {
+  let pool = S.cards;
+  if (boost) { const f = pool.filter(c => (c.rar || "c") !== "c"); if (f.length) pool = f; }
+  const w = pool.map(c => RW[c.rar || "c"] || 70);
+  let r = Math.random() * w.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < pool.length; i++) { r -= w[i]; if (r <= 0) return pool[i]; }
+  return pool[0];
+}
+function streak() {
+  const ds = new Set(S.days), d = new Date();
+  let n = 0;
+  if (!ds.has(dk(d))) d.setDate(d.getDate() - 1);
+  while (ds.has(dk(d))) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+function statsH() {
+  const days = [], now = new Date();
+  for (let i = 6; i >= 0; i--) { const d = new Date(now); d.setDate(d.getDate() - i); days.push([dk(d), d.toLocaleDateString(S.lang, { weekday: "short" })]); }
+  const v = days.map(x => Math.round(S.mins[x[0]] || 0)), mx = Math.max(30, ...v);
+  const tot = Object.values(S.mins).reduce((a, b) => a + b, 0), sk = streak();
+  return `<div class="card"><h3>إحصائياتك</h3><div class="row"><span class="chip on">${ic("flame")} ${tf("streak", sk)}</span><span class="chip">${tf("today", v[6])}</span><span class="chip">${tf("week", v.reduce((a, b) => a + b, 0))}</span><span class="chip">${tf("total", (tot / 60).toFixed(1))}</span></div><p style="margin:6px 0;font-size:13px">${tf("left", 7 - (sk % 7))}</p><div style="display:flex;gap:8px;align-items:flex-end;height:130px;margin-top:8px">${days.map((x, i) => `<div style="flex:1;text-align:center;font-size:11px"><div style="height:${Math.round(v[i] / mx * 90)}px;min-height:3px;background:var(--c);border:2px solid var(--line);border-radius:8px 8px 0 0"></div>${v[i]}<br>${x[1]}</div>`).join("")}</div></div>`;
+}
+function todoH() {
+  return `<div class="card"><h3>المهام</h3><div class="row"><input type="text" id="tdn" placeholder="مهمة جديدة" style="flex:1;min-width:120px"><button type="button" class="btn sm" data-q="td+">${ic("plus")}</button></div>${S.todos.map(x => `<div class="row" style="justify-content:space-between;margin:6px 0"><button type="button" class="chip ${S.sel === x.id ? "on" : ""}" data-q="tds:${x.id}" style="${x.done ? "text-decoration:line-through;opacity:.65" : ""}">${S.sel === x.id ? "◉" : "○"} ${esc(x.text)} · ${tf("sess", x.n || 0)}</button><span><button type="button" class="chip ${x.done ? "on" : ""}" data-q="tdd:${x.id}">✓</button><button type="button" class="chip" data-q="tdx:${x.id}">✕</button></span></div>`).join("")}<p style="font-size:12px;margin:6px 0 0">اضغط على المهمة لتختارها، وتنحسب لها كل جلسة تركيز تخلصها.</p></div>`;
+}
+function goPage(p) { RD.s = Math.max(0, Math.min(NS() - 1, RD.rtl ? Math.floor((p - 1) / 2) : Math.floor(p / 2))); show(); }
+function notesM() {
+  const b = RD.b; b.notes = b.notes || [];
+  const cur = Math.max(1, sp2(RD.s).find(q => q >= 1 && q <= RD.n) || 1);
+  const m = modal(`<h3>علامات وملاحظات</h3><p>${tf("page", cur)}</p><textarea id="nt" placeholder="ملاحظة (اختياري)"></textarea><button type="button" class="btn" id="nadd">${ic("plus")}<span>علّم هذي الصفحة</span></button><div style="margin-top:10px">${b.notes.map((n, i) => `<div class="row" style="justify-content:space-between;margin:6px 0"><button type="button" class="chip" data-nj="${n.p}">${tf("pn", n.p)}${n.t ? " · " + esc(n.t) : ""}</button><button type="button" class="chip" data-nd="${i}">✕</button></div>`).join("")}</div>`);
+  m.addEventListener("click", e => {
+    const j = e.target.closest("[data-nj]"), d = e.target.closest("[data-nd]");
+    if (e.target.closest("#nadd")) { b.notes.push({ p: cur, t: $("#nt").value.trim() }); save(); m.remove(); notesM(); }
+    else if (j) { m.remove(); goPage(+j.dataset.nj); }
+    else if (d) { b.notes.splice(+d.dataset.nd, 1); save(); m.remove(); notesM(); }
+  });
+}
+const TF = {
+  streak: ["{0} يوم متتالي", "{0}-day streak", "{0}일 연속", "连续{0}天"],
+  today: ["اليوم {0} د", "Today {0} min", "오늘 {0}분", "今天 {0} 分钟"],
+  week: ["الأسبوع {0} د", "Week {0} min", "이번 주 {0}분", "本周 {0} 分钟"],
+  total: ["المجموع {0} س", "Total {0} h", "총 {0}시간", "总计 {0} 小时"],
+  left: ["مكافأة كرت نادر عند كل ٧ أيام متتالية (باقي {0})", "Rare card reward every 7 days in a row ({0} left)", "7일 연속마다 레어 카드 보상 ({0}일 남음)", "每连续7天获得稀有卡奖励（还差{0}天）"],
+  sess: ["{0} جلسة", "{0} sessions", "{0}회", "{0} 次"],
+  page: ["الصفحة {0}", "Page {0}", "{0}페이지", "第 {0} 页"],
+  pn: ["ص {0}", "p.{0}", "{0}쪽", "第{0}页"],
+  hrs: ["{0} س", "{0} h", "{0}시간", "{0} 小时"],
+  addAsk: ["إضافة {0} (@{1}) كصديق؟", "Add {0} (@{1}) as a friend?", "{0} (@{1}) 님을 친구로 추가할까요?", "将 {0}（@{1}）添加为好友？"],
+  addUser: ["أضف @{0} كصديق", "Add @{0} as a friend", "@{0} 친구로 추가", "添加 @{0} 为好友"]
+};
+const tf = (k, ...a) => (TF[k][Math.max(0, L.indexOf(S.lang))] || TF[k][0]).replace(/\{(\d)\}/g, (_, i) => a[i]);
+const MB = ["ISTJ", "ISFJ", "INFJ", "INTJ", "ISTP", "ISFP", "INFP", "INTP", "ESTP", "ESFP", "ENFP", "ENTP", "ESTJ", "ESFJ", "ENFJ", "ENTJ"];
+const UR = /^[a-z0-9_.-]{3,20}$/, DU = /^data:image\/[a-z+]+;base64,[A-Za-z0-9+\/=]+$/;
+const cs = (v, n) => String(v == null ? "" : v).slice(0, n);
+const stats = () => ({ m: Math.round(Object.values(S.mins).reduce((a, b) => a + b, 0)), a: S.owned.length, s: streak() });
+const memName = id => ((S.members || []).find(x => x.id === id) || {}).name || "";
+const avs = a => a && DU.test(a) ? `style="background-image:url('${a}')"` : "";
+function ensureProf() {
+  if (!logged()) return null;
+  if (!S.prof) { const e = S.auth ? S.auth.e : ""; S.prof = { u: (e.split("@")[0] || "user").toLowerCase().replace(/[^a-z0-9_.-]/g, "").slice(0, 20).padEnd(3, "x"), n: "", av: "", mb: "", bd: "", mem: "" }; save(); }
+  return S.prof;
+}
+const pubP = p => ({ u: p.u, n: p.n, av: p.av, mb: p.mb, bd: p.bd, mn: memName(p.mem) || p.mn || "", st: stats(), fo: S.friends.map(f => f.u).slice(0, 40) });
+function frs() {
+  const me = S.prof && S.prof.u, ow = S.owner;
+  const l = S.friends.filter(f => !ow || f.u !== ow.u);
+  return ow && ow.u !== me ? [Object.assign({}, ow, { pin: 1 })].concat(l) : l;
+}
+function fcount() {
+  const p = S.prof; if (!p) return [0, 0];
+  const l = frs();
+  return [S.owner && S.owner.u === p.u ? S.friends.length : l.filter(f => (f.fo || []).includes(p.u)).length, l.length];
+}
+function sheet(p, st, o) {
+  const fc = o.mine ? fcount() : ["-", (p.fo || []).length];
+  const R = (k, v) => `<div class="ln"><span>${k}</span><b>${v}</b></div>`;
+  const bd = p.bd ? new Date(p.bd + "T00:00").toLocaleDateString(S.lang) : "-";
+  return `<div class="dos"><div class="hd"><b>${t("account")}</b>${o.pin ? `<span class="chip on">حساب صاحبة الموقع</span>` : ""}</div>
+  <div class="bd"><div class="ph" ${avs(p.av)}>${p.av ? "" : ic("account")}</div>
+  <div>${R("اليوزر", "@" + esc(p.u))}${R("العضو", esc(p.mn || memName(p.mem) || "-"))}${R("MBTI", esc(p.mb || "-"))}${R("تاريخ الميلاد", bd)}${R("الستريك", st.s)}${R(o.mine ? "جوائزي" : "الجوائز", st.a)}${R("المتابعون", fc[0])}${R("أتابع", fc[1])}</div></div>
+  <div class="bar"><span>${esc(p.n || p.u)}</span><span>#${esc(p.u)}</span></div>
+  <div class="idc"><span class="av" ${avs(p.av)}></span><div><b>${esc(p.n || p.u)}</b><div style="font-size:12px">@${esc(p.u)}</div></div><span style="margin-inline-start:auto">بطاقة العضو</span></div></div>`;
+}
+function accP() {
+  const p = ensureProf();
+  if (!p) return `<div class="card"><h3>${t("account")}</h3><p>سجّل الدخول لعرض حسابك.</p><button type="button" class="btn" data-act="login">${t("login")}</button></div>`;
+  return sheet(p, stats(), { mine: 1, pin: S.owner && S.owner.u === p.u }) + `<div class="row"><button type="button" class="btn" data-act="pedit">${ic("pen")}<span>تعديل الحساب</span></button></div>`;
+}
+let PAV = null, FQ = "", rv = "m";
+function peditM() {
+  const p = ensureProf(); if (!p) return; PAV = null;
+  const m = modal(`<h3>تعديل الحساب</h3>
+  <label>اليوزر<input type="text" id="pu" value="${esc(p.u)}" dir="ltr"></label>
+  <label>الاسم<input type="text" id="pn" value="${esc(p.n)}"></label>
+  <div style="font-weight:700;margin:12px 0 6px;text-align:start">صورة الحساب</div>
+  <div class="file-row"><label class="btn ghost sm file-btn" style="margin:0"><span>اختر صورة</span><input type="file" accept="image/*" data-pav></label></div>
+  <label>MBTI<select id="pm"><option value=""></option>${MB.map(x => `<option ${p.mb === x ? "selected" : ""}>${x}</option>`).join("")}</select></label>
+  <label>تاريخ الميلاد<input type="date" id="pb" value="${esc(p.bd)}"></label>
+  <label>العضو<select id="pe"><option value=""></option>${(S.members || []).map(x => `<option value="${esc(x.id)}" ${p.mem === x.id ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label>
+  <p id="pr" style="color:#e74c3c"></p>
+  <div class="row"><button type="button" class="btn" id="psv">حفظ</button><button type="button" class="btn ghost" data-x="1">إلغاء</button></div>`);
+  $("#psv").onclick = () => {
+    const u = $("#pu").value.trim().toLowerCase();
+    if (!UR.test(u)) { $("#pr").textContent = "اليوزر ٣-٢٠ حرف إنجليزي أو أرقام"; return; }
+    Object.assign(p, { u, n: cs($("#pn").value.trim(), 40), mb: $("#pm").value, bd: $("#pb").value, mem: $("#pe").value });
+    if (PAV) p.av = PAV;
+    save(); m.remove(); render();
+  };
+}
+function frow(f) {
+  return `<div class="rk"><span class="av" ${avs(f.av)}></span><b>${esc(f.n || f.u)}<br><small>@${esc(f.u)}</small></b>${f.pin ? `<span class="chip on">حساب مثبّت</span>` : ""}<span><button type="button" class="chip" data-q="fv:${f.u}">عرض</button><button type="button" class="chip" title="إهداء" data-q="fg:${f.u}">${ic("gift")}</button><button type="button" class="chip" title="مقايضة" data-q="ft:${f.u}">${ic("swap")}</button>${f.pin ? "" : `<button type="button" class="chip" data-q="fx:${f.u}">✕</button>`}</span></div>`;
+}
+function frP() {
+  const p = ensureProf();
+  if (!p) return `<div class="card"><h3>${t("friends")}</h3><p>سجّل الدخول أولاً.</p><button type="button" class="btn" data-act="login">${t("login")}</button></div>`;
+  const all = frs(), q = FQ.trim().toLowerCase().replace(/^@/, "");
+  const res = q ? all.filter(f => f.u.includes(q) || (f.n || "").toLowerCase().includes(q)) : all;
+  const canAdd = q && UR.test(q) && q !== p.u && !all.some(f => f.u === q);
+  return `<div class="card"><h3>${t("friends")}</h3>
+  <div class="row"><input type="text" id="fq" placeholder="بحث باليوزر أو الاسم" value="${esc(FQ)}" dir="ltr" style="flex:1;min-width:140px"><button type="button" class="btn sm" data-q="fs">بحث</button></div>
+  ${canAdd ? `<div class="row"><button type="button" class="btn ghost sm" data-q="fa:${q}">${ic("plus")}<span>${tf("addUser", q)}</span></button></div><p style="font-size:12px">سيكتمل ملفه لما يرسل لك رابطه.</p>` : ""}
+  <div class="row"><button type="button" class="btn sm" data-q="fl">${ic("upload")}<span>مشاركة رابط صداقة</span></button></div>
+  <h4>أصدقائي</h4>${res.map(frow).join("") || "<p>ما عندك أصدقاء بعد.</p>"}</div>`;
+}
+function addFriend(o) {
+  const p = S.prof;
+  if (!p || o.u === p.u || (S.owner && o.u === S.owner.u)) return;
+  const i = S.friends.findIndex(f => f.u === o.u);
+  if (i < 0) S.friends.push(o);
+  else { const old = S.friends[i]; S.friends[i] = Object.assign({}, old, o, { av: o.av || old.av, n: o.n || old.n }); }
+  save();
+}
+function cleanP(j) {
+  if (!j || !UR.test(j.u || "")) return null;
+  const st = j.st || {};
+  return { u: j.u, n: cs(j.n, 40), av: DU.test(j.av || "") ? j.av : "", mb: MB.includes(j.mb) ? j.mb : "", bd: /^\d{4}-\d{2}-\d{2}$/.test(j.bd || "") ? j.bd : "", mn: cs(j.mn, 40), st: { m: Math.max(0, +st.m || 0), a: Math.max(0, +st.a || 0), s: Math.max(0, +st.s || 0) }, fo: (Array.isArray(j.fo) ? j.fo : []).filter(x => UR.test(x)).slice(0, 40) };
+}
+function shareFriend() {
+  const p = ensureProf(); if (!p) return;
+  const d = btoa(unescape(encodeURIComponent(JSON.stringify(pubP(p)))));
+  shareLink(location.href.split("#")[0] + "#f=" + encodeURIComponent(d));
+}
+function checkHash() {
+  const m = /^#f=(.+)$/.exec(location.hash); if (!m) return;
+  try {
+    const j = cleanP(JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1]))))));
+    if (!j) throw 0;
+    if (!ensureProf()) return ok("سجّل الدخول أولاً.");
+    const clr = () => history.replaceState(null, "", location.pathname + location.search);
+    if (j.u === S.prof.u) return clr();
+    const md = modal(`<h3>${tf("addAsk", esc(j.n || j.u), esc(j.u))}</h3><div class="row"><button type="button" class="btn" id="fyes">إضافة</button><button type="button" class="btn ghost" data-x="1">إلغاء</button></div>`);
+    $("#fyes").onclick = () => { addFriend(j); md.remove(); clr(); go("friends"); };
+  } catch (e) {}
+}
+const rkB = i => { const sv = S.rk && S.rk[i]; return sv ? `<img src="${sv}" alt="" style="width:1.9em;height:1.9em;object-fit:contain">` : `<svg class="ic" viewBox="0 0 24 24" style="fill:${["#f2c94c", "#c9ced6", "#cd8a5a"][i - 1]};stroke:#6b4a45;width:1.9em;height:1.9em"><path d="m12 3 2.6 5.6 6 .7-4.5 4.1 1.3 6L12 16.4l-5.4 3 1.3-6L3.4 9.3l6-.7z"/></svg>`; };
+function rkP() {
+  const p = ensureProf(), l = [];
+  if (p) l.push({ n: p.n || p.u, av: p.av, st: stats() });
+  frs().forEach(f => l.push({ n: f.n || f.u, av: f.av, st: f.st || { m: 0, a: 0, s: 0 } }));
+  const k = rv === "m" ? "m" : "a";
+  l.sort((a, b) => (b.st[k] || 0) - (a.st[k] || 0));
+  return `<div class="card"><h3>${t("ranks")}</h3><div class="row"><button type="button" class="btn sm ${rv === "m" ? "" : "ghost"}" data-q="rv:m">التركيز</button><button type="button" class="btn sm ${rv === "a" ? "" : "ghost"}" data-q="rv:a">الجوائز</button></div>${l.map((x, i) => `<div class="rk"><span class="rn">${i < 3 ? rkB(i + 1) : i + 1}</span><span class="av" ${avs(x.av)}></span><b>${esc(x.n)}</b><span>${k === "m" ? tf("hrs", (x.st.m / 60).toFixed(1)) : x.st.a}</span></div>`).join("")}</div>`;
+}
+function pickCardM(title, cb) {
+  if (!ensureProf()) return ok("سجّل الدخول أولاً.");
+  const free = S.owned.filter(o => !S.pend.some(x => x.k === o.k));
+  if (!free.length) return ok("ما عندك كروت.");
+  const m = modal(`<h3>${title}</h3><div class="pcs coll">${free.map(o => cardH(o, "", "pk:" + o.k)).join("")}</div>`);
+  m.addEventListener("click", e => {
+    const b = e.target.closest("[data-q]");
+    if (b && b.dataset.q.startsWith("pk:")) { e.stopPropagation(); m.remove(); cb(b.dataset.q.slice(3)); }
+  }, true);
+}
+async function sendFile(obj, nm) {
+  const f = new File([JSON.stringify(obj)], nm + ".cccard", { type: "application/octet-stream" });
+  try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); return true; } throw 0; }
+  catch (e) {
+    if (e && e.name === "AbortError") return false;
+    const u = URL.createObjectURL(f), a = document.createElement("a");
+    a.href = u; a.download = f.name; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 20000);
+    return true;
+  }
+}
+async function doGift(k, fu) {
+  const o = S.owned.find(x => x.k === k), c = o && cd(o.id), p = ensureProf();
+  if (!c || !p) return;
+  if (await sendFile({ cc: 1, kind: "gift", id: uid(), to: fu, from: { u: p.u, n: p.n }, card: c }, "gift")) { S.owned = S.owned.filter(x => x.k !== k); save(); render(); }
+}
+async function doOffer(k, fu) {
+  const o = S.owned.find(x => x.k === k), c = o && cd(o.id), p = ensureProf();
+  if (!c || !p) return;
+  const oid = uid(); S.pend.push({ oid, k, to: fu }); save();
+  if (!(await sendFile({ cc: 1, kind: "offer", id: oid, to: fu, from: { u: p.u, n: p.n }, card: c }, "offer"))) { S.pend = S.pend.filter(x => x.oid !== oid); save(); }
+}
+function tradeM(k) {
+  const o = S.owned.find(x => x.k === k), c = o && cd(o.id);
+  if (!c) return;
+  if (!ensureProf()) return ok("سجّل الدخول أولاً.");
+  const l = frs();
+  if (!l.length) return ok("ما عندك أصدقاء بعد.");
+  const m = modal(`<h3>${esc(c.name)}</h3><label>اختر الصديق<select id="tfs">${l.map(f => `<option value="${esc(f.u)}">${esc(f.n || f.u)} (@${esc(f.u)})</option>`).join("")}</select></label><div class="row"><button type="button" class="btn sm" id="tg1">${ic("gift")}<span>إهداء</span></button><button type="button" class="btn sm ghost" id="tg2">${ic("swap")}<span>مقايضة</span></button></div><button type="button" class="btn ghost sm" data-x="1">إغلاق</button>`);
+  $("#tg1").onclick = () => { const u = $("#tfs").value; m.remove(); doGift(k, u); };
+  $("#tg2").onclick = () => { const u = $("#tfs").value; m.remove(); doOffer(k, u); };
+}
+function cleanC(c) {
+  if (!c || !/^[\w-]{1,24}$/.test(c.id || "")) return null;
+  return { id: c.id, name: cs(c.name, 60), stars: Math.max(1, Math.min(5, +c.stars || 3)), type: cs(c.type, 40), frame: PC_FRAMES[c.frame] ? c.frame : "pink", rar: RW[c.rar] ? c.rar : "c", img: DU.test(c.img || "") ? c.img : "" };
+}
+function gain(c) { if (!cd(c.id)) S.cards.push(c); S.owned.push({ id: c.id, t: Date.now(), k: uid() }); }
+async function importCard(f) {
+  try {
+    const j = JSON.parse(await f.text()), c = cleanC(j.card), p = ensureProf();
+    if (!j.cc || !c || !/^[\w-]{1,24}$/.test(j.id || "")) throw 0;
+    if (!p) return ok("سجّل الدخول أولاً.");
+    if (j.to !== p.u) return ok("هذا الملف موجّه لمستخدم آخر.");
+    const sid = j.kind + ":" + j.id;
+    if (S.seen.includes(sid)) return ok("هذا الملف مستخدم من قبل.");
+    if (j.kind === "gift") { S.seen.push(sid); gain(c); save(); render(); return revealCardModal(cd(c.id), "كرت مستلم"); }
+    if (j.kind === "offer") {
+      if (!S.owned.length) return ok("لا يمكنك استلام الكرت بدون مقايضته بكرت من عندك.");
+      return pickCardM("اختر كرتك للمقايضة", async k => {
+        const mine = S.owned.find(x => x.k === k), mc = mine && cd(mine.id);
+        if (!mc) return;
+        S.owned = S.owned.filter(x => x.k !== k); S.seen.push(sid); gain(c); save(); render();
+        revealCardModal(cd(c.id), "كرت مستلم");
+        const rep = { cc: 1, kind: "reply", id: j.id, to: j.from && j.from.u, from: { u: p.u, n: p.n }, card: mc };
+        if (!(await sendFile(rep, "reply"))) {
+          const mm = modal(`<p>تمت المقايضة. أرسل كرتك للطرف الآخر ليكتمل التبادل.</p><button type="button" class="btn" id="rsn">إرسال</button>`);
+          $("#rsn").onclick = () => { sendFile(rep, "reply"); mm.remove(); };
+        }
+      });
+    }
+    if (j.kind === "reply") {
+      const pd = S.pend.find(x => x.oid === j.id && x.to === (j.from && j.from.u));
+      if (!pd) return ok("العرض غير موجود أو انتهى.");
+      if (!S.owned.some(x => x.k === pd.k)) { S.pend = S.pend.filter(x => x !== pd); save(); return ok("الكرت ما عاد عندك."); }
+      S.owned = S.owned.filter(x => x.k !== pd.k); S.pend = S.pend.filter(x => x !== pd); S.seen.push(sid); gain(c); save(); render();
+      return revealCardModal(cd(c.id), "كرت مستلم");
+    }
+    throw 0;
+  } catch (e) { ok("الملف غير صالح."); }
+}
+
+/* ===== Settings & Admin Control Panel =====
+function settings() {
+  return `<div class="card"><h2>${t("settings")}</h2>
+    <label>${t("lang")}<select data-set="lang">${L.map((l, i) => `<option value="${l}" ${S.lang === l ? "selected" : ""}>${LN[i]}</option>`).join("")}</select></label>
+    <label>${t("look")}<select data-set="look">${["auto", "light", "dark"].map(x => `<option value="${x}" ${S.look === x ? "selected" : ""}>${{ auto: "تلقائي", light: "فاتح", dark: "داكن" }[x]}</option>`).join("")}</select></label>
+    <label>الجهاز<select data-set="dev">${[["auto", "تلقائي"], ["phone", "جوال"], ["tablet", "آيباد"], ["desktop", "كمبيوتر"]].map(x => `<option value="${x[0]}" ${(S.dev || "auto") === x[0] ? "selected" : ""}>${x[1]}</option>`).join("")}</select></label>
+    ${logged() ? `<div class="row" style="margin-top:12px"><span>${esc(S.user)}</span><button type="button" class="btn ghost sm" data-act="logout">تسجيل الخروج</button></div>` : ""}
+    <div class="row" style="margin-top:16px">
+      <button type="button" class="btn" data-act="lock" aria-label="lock">${ic("lock")}<span>${unl ? "قفل التحكم" : "لوحة التحكم"}</span></button>
+      <button type="button" class="btn ghost sm" data-act="inst">${ic("download")}<span>تثبيت التطبيق</span></button>
+    </div>
+  </div>${unl ? panel() : ""}`;
+}
+
+function panel() {
+  const c = S.col[cc], p = S.ph;
+  return `<div class="card"><h2>لوحة التحكم</h2>
+    <details open><summary>صفحة الدخول</summary>
+      <label>فيديو الخلفية${fileControl('accept="video/*" data-vid', S.hasVid ? "video" : "", "", "video")}</label>
+      <button type="button" class="btn ghost sm" data-act="rmvid">حذف الفيديو</button>
+      <label><span><input type="checkbox" data-set="overlay" ${S.overlay ? "checked" : ""}> طبقة التعتيم</span></label>
+      <label>نص الشعار<input type="text" data-set="logoText" value="${esc(S.logoText)}"></label>
+      <label>صورة الشعار (PNG)${fileControl('accept="image/*" data-img="logoImg" data-fmt="png"', S.logoImg)}</label>
+      <button type="button" class="btn ghost sm" data-act="rmlogo">رجوع للشعار النصي</button>
+    </details>
+
+    <details><summary>خلفيات الصفحات</summary>
+      ${PBG.map(k => `<label>${t(k)}${fileControl(`accept="image/*" data-img="pbg.${k}" data-max="1400"`, S.pbg[k])}</label><button type="button" class="btn ghost sm" data-act="rmpb:${k}">حذف الخلفية</button>`).join("")}
+    </details>
+
+    <details><summary>الأزرار والصوت</summary>
+      <label>شكل الأزرار<select data-set="shape">${[["pill", "كبسولة"], ["round", "مدوّر"], ["square", "مربع"]].map(x => `<option value="${x[0]}" ${S.shape === x[0] ? "selected" : ""}>${x[1]}</option>`).join("")}</select></label>
+      <label>صوت الضغطة<select data-set="sound">${SND.map((x, i) => `<option value="${i}" ${S.sound == i ? "selected" : ""}>${x}</option>`).join("")}</select></label>
+      <button type="button" class="btn ghost sm" data-act="snd">جرّب الصوت</button>
+    </details>
+
+    <details><summary>ألوان الرئيسية</summary>
+      <label>اللون<select data-cc>${COL.map(x => `<option value="${x[0]}" ${cc === x[0] ? "selected" : ""}>${t(x[0])}</option>`).join("")}</select></label>
+      <label>اسم اللون الظاهر<input type="text" data-set="col.${cc}.n" value="${esc(c.n)}"></label>
+      <label>العبارة<input type="text" data-set="col.${cc}.p" value="${esc(c.p)}"></label>
+      <label>صورة الرئيسية${fileControl(`accept="image/*" data-img="col.${cc}.img"`, c.img)}</label>
+      <label>لون الشعار<input type="text" data-set="col.${cc}.lc" value="${esc(c.lc)}" placeholder="#ffffff"></label>
+      <label>شكل الضغطة<select data-set="col.${cc}.fx">${FX.map(x => `<option ${c.fx === x ? "selected" : ""}>${x}</option>`).join("")}</select></label>
+    </details>
+
+    <details><summary>صور أزرار الرئيسية</summary>
+      ${HB.map(b => `<label>${t(b[0])}${fileControl(`accept="image/*" data-img="btnImg.${b[0]}"`, S.btnImg[b[0]])}</label>`).join("")}
+    </details>
+
+    <details><summary>الفوتوكارد والمجلدات</summary>
+      <label>الاسم<input type="text" data-nc="name" value="${esc(NC.name)}"></label>
+      <label>النجوم<select data-nc="stars">${[1, 2, 3, 4, 5].map(n => `<option ${NC.stars == n ? "selected" : ""}>${n}</option>`).join("")}</select></label>
+      <label>النوع<input type="text" data-nc="type" value="${esc(NC.type)}"></label>
+      <label>لون إطار الكارت<select data-nc="frame">${Object.entries(PC_FRAMES).map(([k, v]) => `<option value="${k}" ${(NC.frame || "pink") === k ? "selected" : ""}>${v.n}</option>`).join("")}</select></label>
+      <label>الندرة<select data-nc="rar">${Object.entries(RN).map(([k, v]) => `<option value="${k}" ${(NC.rar || "c") === k ? "selected" : ""}>${v}</option>`).join("")}</select></label>
+      <label>الصورة${fileControl('accept="image/*" data-nc="img"', NC.img)}</label>
+      <button type="button" class="btn sm" data-q="ac">${ic("plus")}<span>إضافة الفوتوكارد</span></button>
+      ${S.cards.map(c => `<div class="row" style="margin-top:8px"><input type="text" style="flex:1;min-width:90px" data-ce="name:${c.id}" value="${esc(c.name)}"><select style="width:auto" data-ce="frame:${c.id}">${Object.entries(PC_FRAMES).map(([k, v]) => `<option value="${k}" ${(c.frame || "pink") === k ? "selected" : ""}>${v.n}</option>`).join("")}</select><select style="width:auto" data-ce="stars:${c.id}">${[1, 2, 3, 4, 5].map(n => `<option ${c.stars == n ? "selected" : ""}>${n}</option>`).join("")}</select><select style="width:auto" data-ce="rar:${c.id}">${Object.entries(RN).map(([k, v]) => `<option value="${k}" ${(c.rar || "c") === k ? "selected" : ""}>${v}</option>`).join("")}</select><button type="button" class="btn ghost sm" data-q="gv:${c.id}">تجربة</button><button type="button" class="btn ghost sm" data-q="dc:${c.id}">حذف</button></div>`).join("")}
+      <hr style="border:1px dashed var(--line);margin:12px 0">
+      <label>صور مخصصة للمجلدات${fileControl('accept="image/*" multiple data-fi', "", S.fimg.length ? String(S.fimg.length) : "")}</label>
+      <button type="button" class="btn ghost sm" data-z="fclr">حذف صور المجلدات</button>
+    </details>
+
+    <details><summary>التركيز</summary>
+      <label>خلفية المؤقت${fileControl('accept="image/*" data-img="tbg"', S.tbg)}</label>
+      <button type="button" class="btn ghost sm" data-q="rtb">حذف الخلفية</button>
+      <label>عبارة انتهاء المؤقت<input type="text" data-set="ph.done" value="${esc(p.done)}"></label>
+      <label>عبارة الحصول على فوتوكارد<input type="text" data-set="ph.got" value="${esc(p.got)}"></label>
+      <label>عبارة عدم الحصول<input type="text" data-set="ph.no" value="${esc(p.no)}"></label>
+    </details>
+
+    <details><summary>المكتبة</summary>
+      <label>خلفية المكتبة${fileControl('accept="image/*" data-img="libbg"', S.libbg)}</label>
+      <button type="button" class="btn ghost sm" data-l="rlb">حذف الخلفية</button>
+    </details>
+
+    <details><summary>الحسابات والمراكز</summary>
+      <label>أسماء الأعضاء (سطر لكل عضو)<textarea data-mem>${esc((S.members || []).map(m => m.name).join("\n"))}</textarea></label>
+      <div class="row"><button type="button" class="btn sm" data-act="pinme">ثبّت حسابي كحساب صاحبة الموقع</button><button type="button" class="btn ghost sm" data-act="unpin">إلغاء التثبيت</button></div>
+      ${[1, 2, 3].map(i => `<label>علامة المركز ${["١", "٢", "٣"][i - 1]}${fileControl(`accept="image/*" data-img="rk.${i}" data-fmt="png" data-max="160"`, S.rk[i])}</label>`).join("")}
+      <button type="button" class="btn ghost sm" data-act="rmrk">حذف العلامات</button>
+    </details>
+
+    <details><summary>إخفاء الصفحات</summary>
+      ${HIDE.map(k => `<label><span><input type="checkbox" data-hid="${k}" ${S.hid[k] ? "checked" : ""}> ${t(k)}</span></label>`).join("")}
+    </details>
+
+    <details><summary>الرمز السري والنسخ الاحتياطي</summary>
+      <label>رمز جديد<input type="text" data-set="pin" value="${esc(S.pin)}"></label>
+      <div class="row">
+        <button type="button" class="btn sm" data-act="sharelink">${ic("upload")}<span>مشاركة رابط الموقع</span></button>
+      </div>
+      <div class="row">
+        <button type="button" class="btn sm ghost" data-act="expall">${ic("download")}<span>تصدير نسخة كاملة (لي)</span></button>
+        <button type="button" class="btn sm" data-act="expsite">${ic("download")}<span>تصدير نسخة الموقع (للرفع)</span></button>
+        <label class="btn ghost sm file-btn" style="margin:0">${ic("upload")}<span>استيراد ملف</span><input type="file" data-impf></label>
+      </div>
+    </details>
+  </div>`;
+}
+
+function inner() {
+  const views = {
+    settings, focus: () => focusP() + todoH() + statsH(), library: libP, photo: photoP, account: accP, friends: frP, ranks: rkP
+  };
+  const viewFn = views[pg] || home;
+  return `<div class="shell"><nav class="side">${PG.filter(vis).map(p => `<button type="button" class="nav-item ${p === pg ? "on" : ""}" data-go="${p}">${ic(p === "home" ? "palette" : p)}<span>${t(p)}</span></button>`).join("")}</nav><main class="main">${viewFn()}</main></div>`;
+}
+
+function dev() {
+  const w = innerWidth;
+  document.documentElement.dataset.dev = !S.dev || S.dev === "auto"
+    ? (w < 640 ? "phone" : w < 1100 ? "tablet" : "desktop")
+    : S.dev;
+}
+
+function render() {
+  const r = document.documentElement;
+  r.dir = S.lang === "ar" ? "rtl" : "ltr";
+  r.lang = S.lang;
+  r.style.setProperty("--c", (COL.find(x => x[0] === S.color) || COL[4])[1]);
+  r.style.setProperty("--r", { pill: "999px", round: "16px", square: "6px" }[S.shape] || "999px");
+  r.style.setProperty("--rc", { pill: "28px", round: "20px", square: "8px" }[S.shape] || "28px");
+  r.style.setProperty("--gbg", (S.pbg || {})[pg] ? `url("${S.pbg[pg]}")` : "none");
+  S.look === "auto" ? r.removeAttribute("data-theme") : (r.dataset.theme = S.look);
+  dev();
+
+  const od = [...document.querySelectorAll("details")].map(d => d.open);
+  const sy = scrollY;
+  const app = $("#app");
+  if (app) app.innerHTML = pg === "landing" ? landing() : pg === "home" ? home() : inner();
+
+  const nd = document.querySelectorAll("details");
+  if (nd.length === od.length) nd.forEach((d, i) => (d.open = od[i]));
+  try { window.scrollTo(0, sy); } catch (e) {}
+
+  upd();
+  translateTree($("#app"));
+  if (pg === "landing") {
+    idb("get", "video").then(raw => {
+      const v = $("#v");
+      if (!raw || !v) return;
+      revokeLandingVideo();
+      let blob = null;
+      if (raw instanceof Blob) blob = raw;
+      else if (raw && raw.buf) blob = new Blob([raw.buf], { type: raw.type || "video/mp4" });
+      if (blob) {
+        landingVideoUrl = URL.createObjectURL(blob);
+        v.controls = false;
+        v.removeAttribute("controls");
+        v.muted = true;
+        v.defaultMuted = true;
+        v.playsInline = true;
+        v.loop = true;
+        v.autoplay = true;
+        v.src = landingVideoUrl;
+        v.load();
+        const tryPlay = () => {
+          if (pg !== "landing") return;
+          const el = $("#v");
+          if (el && el.paused) {
+            el.muted = true;
+            el.controls = false;
+            el.play().catch(() => {});
+          }
+        };
+        tryPlay();
+        v.onloadeddata = tryPlay;
+        document.addEventListener("pointerdown", tryPlay, { once: true, passive: true });
+      }
+    });
+  } else {
+    revokeLandingVideo();
+  }
+}
+
+/* ===== Auth & PIN ===== */
+function pinAsk() {
+  const first = !S.pin;
+  const m = modal(`<h3>${first ? "اختر رمزاً سرياً" : "أدخل الرمز السري"}</h3><input type="password" id="pin" inputmode="numeric" autofocus><p id="pe" style="color:#e74c3c"></p><div class="row"><button type="button" class="btn" id="pok">تأكيد</button><button type="button" class="btn ghost" data-x="1">إلغاء</button></div>`);
+  $("#pok").onclick = () => {
+    const v = $("#pin").value;
+    if (first) {
+      if (v.length < 4) { $("#pe").textContent = "الرمز أقصر من 4 أرقام"; return; }
+      S.pin = v;
+      save();
+    } else if (v !== S.pin) {
+      $("#pe").textContent = "الرمز غير صحيح";
+      return;
+    }
+    unl = true;
+    m.remove();
+    render();
+  };
+}
+
+const hs = async s => {
+  try {
+    return [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("cc:" + s)))].map(x => x.toString(16).padStart(2, "0")).join("");
+  } catch (e) { return btoa(unescape(encodeURIComponent("cc:" + s))); }
+};
+function loginM() {
+  const m = modal(`<h3>${t("login")}</h3><input type="text" inputmode="email" id="le" placeholder="البريد الإلكتروني" value="${esc(S.auth ? S.auth.e : "")}"><p></p><input type="password" id="lp" placeholder="كلمة المرور"><p id="lerr" style="color:#e74c3c"></p><div class="row"><button type="button" class="btn" id="lok">دخول</button><button type="button" class="btn ghost" data-x="1">إلغاء</button></div>`);
+  $("#lok").onclick = async () => {
+    const em = $("#le").value.trim().toLowerCase(), pw = $("#lp").value, h = await hs(em + "|" + pw);
+    const er = !/^\S+@\S+\.\S+$/.test(em) ? "اكتب بريداً صحيحاً" : pw.length < 4 ? "كلمة المرور أقل من 4 أحرف" : (S.auth && (S.auth.e !== em || S.auth.h !== h)) ? "البريد أو كلمة المرور غير صحيحة" : "";
+    if (er) { $("#lerr").textContent = er; return; }
+    localStorage.setItem("cc_sess", "1");
+    S.auth = { e: em, h };
+    S.user = em.split("@")[0];
+    save();
+    m.remove();
+    go("home");
+  };
+}
+
+/* ===== Backup Export / Import (.ccb) ===== */
+function idbAll() {
+  return new Promise(r => {
+    try {
+      const q = indexedDB.open("cc", 1);
+      q.onupgradeneeded = () => q.result.createObjectStore("f");
+      q.onsuccess = () => {
+        const o = [], c = q.result.transaction("f", "readonly").objectStore("f").openCursor();
+        c.onsuccess = () => { const k = c.result; if (k) { o.push([k.key, k.value]); k.continue(); } else r(o); };
+        c.onerror = () => r(o);
+      };
+      q.onerror = () => r([]);
+    } catch (e) { r([]); }
+  });
+}
+async function exportAll(site) {
+  const m = modal("<p>جاري تجهيز الملف…</p>");
+  try {
+    const S2 = JSON.parse(JSON.stringify(S));
+    if (site) {
+      ["pin", "auth", "user", "prof", "friends", "owned", "folders", "mins", "days", "todos", "sel", "pend", "seen"].forEach(k => delete S2[k]);
+      if (S.owner && S.prof && S.prof.u === S.owner.u) S2.owner = Object.assign({}, S.owner, { st: stats() });
+    }
+    const hd = [], parts = [], te = new TextEncoder();
+    for (const [k, v] of await idbAll()) {
+      if (k === "state") continue;
+      if (v instanceof Blob) { hd.push({ k, n: v.size, y: v.type, t: "b" }); parts.push(v); }
+      else if (v instanceof Uint8Array) { hd.push({ k, n: v.byteLength, t: "u8" }); parts.push(v); }
+      else if (v && v.buf) { const b = new Blob([v.buf]); hd.push({ k, n: b.size, y: v.type || "video/mp4", t: "vid" }); parts.push(b); }
+      else hd.push({ k, s: v });
+    }
+    const h = te.encode(JSON.stringify({ S: S2, f: hd })), ln = new Uint8Array(4);
+    new DataView(ln.buffer).setUint32(0, h.length);
+    const name = site ? "catti-cave-backup.ccb" : "catti-cave-full.ccb";
+    const blob = new Blob([te.encode("CCB3"), ln, h, ...parts], { type: "application/octet-stream" });
+    m.remove();
+    const u = URL.createObjectURL(blob), a = document.createElement("a");
+    a.href = u;
+    a.download = name;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => { try { URL.revokeObjectURL(u); } catch (e) {} }, 30000);
+    ok("تم تنزيل النسخة الاحتياطية");
+  } catch (e) {
+    m.remove();
+    ok("تعذّر التصدير.");
+  }
+}
+async function importAll(file, silent) {
+  const m = silent ? { remove() {} } : modal("<p>جاري الاستيراد…</p>");
+  try {
+    let j;
+    if (String.fromCharCode(...new Uint8Array(await file.slice(0, 4).arrayBuffer())) === "CCB3") {
+      const n = new DataView(await file.slice(4, 8).arrayBuffer()).getUint32(0);
+      j = JSON.parse(await file.slice(8, 8 + n).text());
+      let o = 8 + n;
+      for (const x of j.f) {
+        if (x.s !== undefined) await idb("put", x.k, x.s);
+        else {
+          const buf = await file.slice(o, o + x.n).arrayBuffer(); o += x.n;
+          if (x.t === "u8") await idb("put", x.k, new Uint8Array(buf));
+          else if (x.t === "vid") await idb("put", x.k, new Blob([buf], { type: x.y }));
+          else await idb("put", x.k, new Blob([buf], { type: x.y }));
+        }
+      }
+    } else {
+      j = JSON.parse(await file.text());
+    }
+    if (!j || !j.S) throw 0;
+    const au = S.auth, pn = S.pin;
+    S = Object.assign(D(), j.S);
+    if (!S.auth && au) S.auth = au;
+    if (!S.pin && pn) S.pin = pn;
+    normS();
+    save();
+    m.remove();
+    if (!silent) ok("تم الاستيراد بنجاح");
+    render();
+  } catch (e) {
+    m.remove();
+    if (!silent) ok("الملف غير صالح.");
+  }
+}
+function normS() {
+  S.todos = S.todos || [];
+  S.dur = Object.assign(D().dur, S.dur || {});
+  S.ph = Object.assign(D().ph, S.ph || {});
+  COL.forEach(c => {
+    S.col[c[0]] = Object.assign({ n: "", p: "", img: "", lc: "", fx: "✦" }, S.col[c[0]]);
+    if (!FX.includes(S.col[c[0]].fx)) S.col[c[0]].fx = "✦";
+  });
+}
+async function shareLink(x) {
+  const u = typeof x === "string" ? x : location.href.split("#")[0];
+  if (!/^https?:$/.test(location.protocol)) {
+    return modal("<h3>الرابط غير متاح</h3><p style='font-size:14px'>الملف مفتوح من الجهاز نفسه. ارفع index.html مع باقي الملفات وملف catti-cave-backup.ccb على استضافة، وافتح الرابط من هناك ثم اضغط هذا الزر.</p><button type='button' class='btn' data-x='1'>تمام</button>");
+  }
+  if (navigator.share) {
+    try { await navigator.share({ title: "Catti Cave", url: u }); return; } catch (e) { if (e && e.name === "AbortError") return; }
+  }
+  try { await navigator.clipboard.writeText(u); return ok("تم نسخ الرابط"); } catch (e) {}
+  modal(`<h3>رابط الموقع</h3><input type="text" readonly value="${esc(u)}" style="direction:ltr"><p></p><button type="button" class="btn" data-x="1">تمام</button>`);
+}
+
+function downloadAppHtml() {
+  try {
+    const htmlStr = buildAppHtml();
+    const blob = new Blob([htmlStr], { type: "text/html;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "Catti-Cave.html";
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) {} }, 20000);
+    ok("تم تنزيل ملف التطبيق بنجاح");
+  } catch (e) {
+    ok("تعذّر التنزيل.");
+  }
+}
+
+/* ===== Event Listeners ===== */
+document.addEventListener("pointerdown", e => {
+  const b = e.target.closest("button,.gb,.dot");
+  if (!b) return;
+  beep();
+  const f = document.createElement("span");
+  f.className = "fx";
+  f.textContent = S.col[S.color].fx;
+  f.style.left = e.clientX + "px";
+  f.style.top = e.clientY + "px";
+  document.body.append(f);
+  setTimeout(() => f.remove(), 800);
+});
+
+document.addEventListener("click", e => {
+  const mk = () => { const m = document.querySelector(".mask"); if (m) m.remove(); };
+
+  const goBtn = e.target.closest("[data-go]");
+  if (goBtn) {
+    e.preventDefault();
+    return go(goBtn.dataset.go);
+  }
+
+  const x = e.target.closest("[data-act],[data-col],[data-lang]");
+  if (x) {
+    const d = x.dataset;
+    if (d.col) { S.color = d.col; palO = false; save(); return render(); }
+    if (d.lang) { S.lang = d.lang; langO = false; save(); return render(); }
+    const a = d.act;
+    if (a === "pal") { palO = !palO; langO = false; return render(); }
+    if (a === "lang") { langO = !langO; palO = false; return render(); }
+    if (a === "about") return modal(`<h3>Catti Cave</h3><p>${esc(S.about[S.lang] || t("about"))}</p><button type="button" class="btn" data-x="1">تمام</button>`);
+    if (a === "login") return loginM();
+    if (a === "lock") return unl ? ((unl = false), render()) : pinAsk();
+    if (a === "snd") return beep();
+    if (a === "rmlogo") return sp("logoImg", "");
+    if (a === "rmvid") return idb("del", "video").then(() => { revokeLandingVideo(); S.hasVid = false; save(); render(); });
+    if (a === "expall") return exportAll(false);
+    if (a === "sharelink") return shareLink();
+    if (a && a.startsWith("rmpb:")) return sp("pbg." + a.slice(5), "");
+    if (a === "pinme") { const p = ensureProf(); if (!p) return ok("سجّل الدخول أولاً."); S.owner = pubP(p); delete S.owner.fo; save(); return ok("تم تثبيت حسابك."); }
+    if (a === "unpin") { S.owner = null; save(); return render(); }
+    if (a === "rmrk") { S.rk = {}; save(); return render(); }
+    if (a === "pedit") return peditM();
+    if (a === "expsite") return exportAll(true);
+    if (a === "logout") { localStorage.removeItem("cc_sess"); S.user = ""; save(); return go("landing"); }
+    if (a === "inst") return dip ? dip.prompt() : ok("من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»");
+  }
+
+  const q = e.target.closest("[data-q]");
+  if (q) {
+    const [a, b] = q.dataset.q.split(":");
+    if (a === "m") { tset(b); return render(); }
+    if (a === "go") {
+      if (T.run) T.run = false;
+      else {
+        if (T.left <= 0 && T.m !== "w") return;
+        T.run = T.act = true;
+        const n = Date.now();
+        T.m === "w" ? (T.st = n - T.left * 1000) : (T.end = n + T.left * 1000);
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) { ac = ac || new Ctx(); ac.resume().catch(() => {}); }
+      }
+      return render();
+    }
+    if (a === "rs") { tset(T.m); return render(); }
+    if (a === "fin") return fin();
+    if (a === "pv") { pv = b; pf = -1; return render(); }
+    if (a === "so") { so = b; return render(); }
+    if (a === "bk") { pf = -1; return render(); }
+    if (a === "of") { pf = +b; return render(); }
+    if (a === "df") { S.folders.splice(pf, 1); pf = -1; save(); return render(); }
+    if (a === "tg") { const f = S.folders[pf], i = f.ids.indexOf(b); i < 0 ? f.ids.push(b) : f.ids.splice(i, 1); save(); return render(); }
+    if (a === "nf") {
+      const m = modal("<h3>اسم المجلد</h3><input type='text' id='fn'><p></p><button type='button' class='btn' id='fok'>إنشاء</button>");
+      $("#fok").onclick = () => { const v = $("#fn").value.trim(); if (v) { S.folders.push({ name: v, ids: [] }); save(); m.remove(); render(); } };
+      return;
+    }
+    if (a === "ac") {
+      if (!NC.name && !NC.img) return ok("أضف اسماً أو صورة أولاً.");
+      S.cards.push({ id: uid(), name: NC.name, stars: +NC.stars, type: NC.type, frame: NC.frame || "pink", rar: NC.rar || "c", img: NC.img });
+      NC = { name: "", stars: 3, type: "", frame: "pink", img: "" };
+      save();
+      return render();
+    }
+    if (a === "gv") {
+      const card = S.cards.find(c => c.id === b);
+      if (card) {
+        S.owned.push({ id: b, t: Date.now(), k: uid() });
+        save();
+        return revealCardModal(card, "معاينة");
+      }
+      return;
+    }
+    if (a === "dc") { S.cards = S.cards.filter(c => c.id !== b); S.owned = S.owned.filter(o => o.id !== b); save(); return render(); }
+    if (a === "rtb") return sp("tbg", "");
+    if (a === "cv") return tradeM(b);
+    if (a === "fs") { FQ = ($("#fq") || {}).value || ""; return render(); }
+    if (a === "fa") { addFriend({ u: b, n: "", av: "", mb: "", bd: "", mn: "", st: { m: 0, a: 0, s: 0 }, fo: [] }); FQ = ""; return render(); }
+    if (a === "fl") return shareFriend();
+    if (a === "fv") { const f = frs().find(z => z.u === b); if (f) modal(sheet(f, f.st || { m: 0, a: 0, s: 0 }, { pin: f.pin }) + `<button type="button" class="btn" data-x="1">إغلاق</button>`); return; }
+    if (a === "fg" || a === "ft") return pickCardM(a === "fg" ? "إهداء كرت" : "مقايضة كرت", k => (a === "fg" ? doGift : doOffer)(k, b));
+    if (a === "fx") { S.friends = S.friends.filter(z => z.u !== b); save(); return render(); }
+    if (a === "rv") { rv = b; return render(); }
+    if (a === "td+") { const i = $("#tdn"), v = i && i.value.trim(); if (v) { S.todos.push({ id: uid(), text: v, done: false, n: 0 }); save(); render(); } return; }
+    if (a === "tds") { S.sel = S.sel === b ? "" : b; save(); return render(); }
+    if (a === "tdd") { const x = S.todos.find(z => z.id === b); if (x) x.done = !x.done; save(); return render(); }
+    if (a === "tdx") { S.todos = S.todos.filter(z => z.id !== b); if (S.sel === b) S.sel = ""; save(); return render(); }
+  }
+
+  const h = e.target.closest(".half");
+  if (h && RD) return flip(h.id === "hr" ? 1 : -1);
+
+  const l = e.target.closest("[data-l]");
+  if (l) {
+    const [a, b] = l.dataset.l.split(":");
+    if (a === "ns") return shelfM();
+    if (a === "es") return shelfM(S.shelves.find(s => s.id === b));
+    if (a === "bk") {
+      const k = S.books.find(z => z.id === b);
+      return modal(`<img src="${k.cover}" alt="" style="width:55%;border:3px solid var(--line);border-radius:10px"><h3>${esc(k.title)}</h3><div class="row"><button type="button" class="btn" data-l="rd:${b}">قراءة</button><button type="button" class="btn ghost" data-l="db:${b}">حذف</button></div>`);
+    }
+    if (a === "rd") { mk(); return openBook(b); }
+    if (a === "db") {
+      if (l.dataset.c !== "1") { l.dataset.c = "1"; l.textContent = "اضغط للتأكيد"; return; }
+      S.books = S.books.filter(z => z.id !== b);
+      idb("del", "pdf_" + b);
+      save();
+      mk();
+      return render();
+    }
+    if (a === "nt" && RD) return notesM();
+    if (a === "rx") return closeRd();
+    if (a === "go" && RD) return flip((b === "R") !== RD.rtl ? 1 : -1);
+    if (a === "pj" && RD) { const p = +$("#pj").value; if (p >= 1 && p <= RD.n) { RD.s = Math.max(0, Math.min(NS() - 1, RD.rtl ? Math.floor((p - 1) / 2) : Math.floor(p / 2))); show(); } return; }
+    if (a === "rr" && RD) { const p = Math.max(1, sp2(RD.s).find(q => q >= 1) || 1); RD.b.rtl = !RD.b.rtl; RD.rtl = RD.b.rtl; RD.s = Math.max(0, Math.min(NS() - 1, RD.rtl ? Math.floor((p - 1) / 2) : Math.floor(p / 2))); save(); rdBuild(); return show(); }
+    if (a === "zi" || a === "zo") { if (RD) { RD.z = Math.max(0.5, Math.min(3, (RD.z || 1) * (a === "zi" ? 1.2 : 1 / 1.2))); fit(); } return; }
+    if (a === "rlb") return sp("libbg", "");
+  }
+
+  const z = e.target.closest("[data-z]");
+  if (z) {
+    const [a, b] = z.dataset.z.split(":");
+    if (a === "fst") { const f = S.folders[+b]; f.st = ((f.st || 0) + 1) % (FC.length + S.fimg.length); save(); return render(); }
+    if (a === "fclr") { S.fimg = []; S.folders.forEach(f => (f.st = 0)); save(); return render(); }
+  }
+});
+
+document.addEventListener("change", async e => {
+  const x = e.target, d = x.dataset;
+  if (d.cc !== undefined) { cc = x.value; return render(); }
+  if (d.set) return sp(d.set, x.type === "checkbox" ? x.checked : x.value);
+  if (d.img && x.files[0]) return sp(d.img, await img(x.files[0], d.fmt, +d.max || undefined));
+  if (d.vid !== undefined && x.files[0]) {
+    const f = x.files[0];
+    const m = modal("<p>جاري حفظ الفيديو…</p>");
+    try {
+      const blob = new Blob([await f.arrayBuffer()], { type: f.type || "video/mp4" });
+      if (!(await idb("put", "video", blob)) || !(await idb("get", "video"))) throw 0;
+      S.hasVid = true;
+      save();
+      m.remove();
+      render();
+      return ok("تم رفع الفيديو بنجاح");
+    } catch (err) {
+      m.remove();
+      return ok("تعذّر حفظ الفيديو، جرب ملفاً أصغر حجماً.");
+    }
+  }
+  if (d.nc) { NC[d.nc] = x.type === "file" ? await img(x.files[0], "jpg") : x.value; if (x.type === "file") return render(); }
+  if (d.fd !== undefined) { S.dur[T.m][+d.fd] = Math.max(0, Math.min(d.fd == "0" ? 23 : 59, x.value | 0)); save(); tset(T.m); return render(); }
+  if (d.pdf !== undefined && x.files[0]) { const f = x.files[0]; x.value = ""; return addBook(f, d.pdf); }
+  if (d.fi !== undefined && x.files.length) { for (const f of x.files) S.fimg.push(await img(f, "png", 300)); save(); return render(); }
+  if (d.hid) { S.hid[d.hid] = x.checked; save(); return render(); }
+  if (d.mem !== undefined) { const nm = x.value.split("\n").map(z => z.trim()).filter(Boolean); S.members = nm.map(n => ({ id: ((S.members || []).find(z => z.name === n) || {}).id || uid(), name: n })); save(); return render(); }
+  if (d.pav !== undefined && x.files[0]) { PAV = await img(x.files[0], "jpg", 160); return; }
+  if (d.card !== undefined && x.files[0]) { const f = x.files[0]; x.value = ""; return importCard(f); }
+  if (d.impf !== undefined && x.files[0]) { const f = x.files[0]; x.value = ""; return importAll(f); }
+  if (d.ce) {
+    const [k, id] = d.ce.split(":"), c = S.cards.find(z => z.id === id);
+    if (c) { c[k] = k === "stars" ? +x.value : x.value; save(); render(); }
+  }
+});
+
+addEventListener("keydown", e => {
+  if (/INPUT|TEXTAREA/.test(e.target.tagName)) return;
+  if (RD) {
+    if (e.key === "ArrowRight") flip(RD.rtl ? -1 : 1);
+    else if (e.key === "ArrowLeft") flip(RD.rtl ? 1 : -1);
+    else if (e.key === "Escape") closeRd();
+  }
+});
+
+addEventListener("resize", () => { dev(); fit(); });
+
+function buildAppHtml() {
+  const clone = document.documentElement.cloneNode(true);
+  const appDiv = clone.querySelector("#app");
+  if (appDiv) appDiv.innerHTML = "";
+  const ftDiv = clone.querySelector("#ft");
+  if (ftDiv) { ftDiv.hidden = true; ftDiv.textContent = ""; }
+  const rdDiv = clone.querySelector("#rd");
+  if (rdDiv) rdDiv.remove();
+  clone.querySelectorAll(".mask, .fx").forEach(el => el.remove());
+  return "<!DOCTYPE html>\n" + clone.outerHTML;
+}
+
+async function shareAppHtml() {
+  try {
+    const htmlStr = buildAppHtml();
+    const file = new File([htmlStr], "Catti-Cave.html", { type: "text/html" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: "Catti Cave" });
+      return;
+    }
+  } catch (e) {}
+  copyAppHtml();
+}
+
+function copyAppHtml() {
+  const htmlStr = buildAppHtml();
+  const m = modal(`<h3>كود التطبيق الكامل</h3>
+    <p style="font-size:14px">اضغطي على زر النسخ بالأسفل، ثم الصقيه واحفظيه باسم <b>Catti-Cave.html</b></p>
+    <textarea id="rawcode" readonly style="height:130px;direction:ltr;font-size:12px">${esc(htmlStr)}</textarea>
+    <div class="row">
+      <button type="button" class="btn" id="docopy">نسخ الكود الآن</button>
+      <button type="button" class="btn ghost" data-x="1">إغلاق</button>
+    </div>`);
+  $("#docopy").onclick = () => {
+    const ta = $("#rawcode");
+    ta.focus();
+    ta.select();
+    ta.setSelectionRange(0, 999999);
+    try { document.execCommand("copy"); } catch (e) {}
+    $("#docopy").textContent = "تم النسخ ✓";
+  };
+}
+
+/* Initial boot */
+(async () => {
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+  try { if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register("sw.js").catch(() => {}); } catch (e) {}
+  let st = await idb("get", "state");
+  if (!st) { try { const o = localStorage.getItem("cc1"); if (o && o !== "1") st = JSON.parse(o); } catch (e) {} }
+  const had = !!st;
+  if (st) { Object.assign(S, st); normS(); tset("f"); if (!st.migrated) save(); }
+  render();
+  checkHash();
+  addEventListener("hashchange", checkHash);
+  if (had || !/^https?:$/.test(location.protocol)) return;
+  try {
+    const r = await fetch("catti-cave-backup.ccb", { cache: "no-store" });
+    if (r.ok) await importAll(await r.blob(), true);
+  } catch (e) {}
+})();
+</script>
+
+</body>
+</html>
